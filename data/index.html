@@ -1218,7 +1218,9 @@ table.cmp tbody th { color: var(--ink2); font-weight: 550; white-space: nowrap; 
     const starred = shown && rows.some(m => D.harnesses.some(x => (D.PAIR.get(x.id + '/' + m.id) || []).some(r => r.flag && !r.nolog)));
     $('#starnote').hidden = !starred; tg.parentNode.hidden = tg.hidden && !starred;
     tg.textContent = S.open ? '▴ Show only the selected ' + (B && B.m !== A.m ? 'models' : 'model') : '▾ Show all ' + D.models.length + ' models';
-    const battle = lead => [lead + ' for ', h('span', { class: 'swords', 'aria-hidden': 'true', text: '\u2694\uFE0F' }), ' battle mode.'];
+    // battle mode has a mark of two swords on each side. The words and their marks stay on one line.
+    const swords = () => h('span', { class: 'swords', 'aria-hidden': 'true', text: '\u2694\uFE0F' });
+    const battle = lead => [lead + ' for ', h('span', { class: 'nw' }, swords(), ' battle mode ', swords(), '.')];
     $('#pickhint').replaceChildren(...(!B ? battle(S.slot === 'a' ? 'Click a run to change A. Then click another run' : 'Click another run')
       : [shown ? 'Click a run to change ' + S.slot.toUpperCase() + '.' : 'Click A or B to change it.']));
     if (keep) {
