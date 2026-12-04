@@ -7,10 +7,21 @@ import { route as blogRoute } from './blog.js';
 const boot = window.__AB_BOOT__;
 const mq = window.matchMedia('(prefers-color-scheme: dark)');
 
+function savedMode() {
+  try {
+    const saved = localStorage.getItem('ab-theme');
+    return saved === 'light' || saved === 'dark' ? saved : null;
+  } catch (e) {
+    return null; // no storage here: the page follows the device
+  }
+}
+
+// the mode the page shows: html[data-theme], which the page's first script
+// and the night switch set; failing that the kept choice, then the device's
 function currentMode() {
-  const saved = localStorage.getItem('ab-theme');
-  if (saved === 'light' || saved === 'dark') return saved;
-  return mq.matches ? 'dark' : 'light';
+  const shown = document.documentElement.dataset.theme;
+  if (shown === 'light' || shown === 'dark') return shown;
+  return savedMode() || (mq.matches ? 'dark' : 'light');
 }
 
 function applyMode(mode) {
@@ -23,13 +34,11 @@ async function main() {
   const themes = await getJSON(boot.theme);
   initCharts(themes, currentMode());
 
-  document.getElementById('theme-toggle').addEventListener('click', () => {
-    const next = currentMode() === 'dark' ? 'light' : 'dark';
-    localStorage.setItem('ab-theme', next);
-    applyMode(next);
-  });
+  // The night switch is the site header's: its script flips html[data-theme],
+  // keeps the choice under 'ab-theme' and fires 'themechange'; the charts follow.
+  document.addEventListener('themechange', (e) => onThemeChange(e.detail.theme));
   mq.addEventListener('change', () => {
-    if (!localStorage.getItem('ab-theme')) applyMode(currentMode());
+    if (!savedMode()) applyMode(mq.matches ? 'dark' : 'light');
   });
 
   await blogRoute(location.hash, boot, { draft: false });
