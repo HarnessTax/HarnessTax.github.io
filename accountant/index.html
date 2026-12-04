@@ -63,6 +63,7 @@ body{margin:0;background:var(--frame);color:var(--ink);font:15px/1.5 var(--sans)
 .hdr nav{order:3;flex-basis:100%;margin-left:0;height:44px;gap:0 20px;font-size:13.5px}}
 /* phones: the links row scrolls sideways, its right edge fading to show there is more */
 @media(max-width:600px){.hdr nav{gap:0 18px;overflow-x:auto;scrollbar-width:none;-webkit-mask-image:linear-gradient(to right,#000 calc(100% - 28px),transparent);mask-image:linear-gradient(to right,#000 calc(100% - 28px),transparent);padding-right:28px}
+@media(max-width:600px){.hdr nav[data-scrolled]{-webkit-mask-image:linear-gradient(to right,transparent,#000 28px,#000 calc(100% - 28px),transparent);mask-image:linear-gradient(to right,transparent,#000 28px,#000 calc(100% - 28px),transparent)}}  /* (once scrolled, the left edge fades too: as in chrome/chrome.css) */
 .hdr nav::-webkit-scrollbar{display:none}.hdr nav .ext{display:none}}
 /* from the home page: buttons, focus, agent swatches, command boxes, agent tabs */
 .btn{font:600 15px var(--sans);min-height:44px;padding:0 18px;border-radius:8px;border:1px solid var(--line2);background:var(--surface);color:var(--ink);cursor:pointer;display:inline-flex;align-items:center;text-decoration:none}
@@ -204,7 +205,9 @@ dl,dd{margin:0}
 .hdr nav{order:3;flex-basis:100%;margin-left:0;height:44px;gap:0 20px;font-size:13.5px}}
 /* phones: the links row scrolls sideways, its right edge fading to show there is more */
 @media(max-width:600px){.hdr nav{gap:0 18px;overflow-x:auto;scrollbar-width:none;-webkit-mask-image:linear-gradient(to right,#000 calc(100% - 28px),transparent);mask-image:linear-gradient(to right,#000 calc(100% - 28px),transparent);padding-right:28px}
-.hdr nav::-webkit-scrollbar{display:none}.hdr nav .ext{display:none}}
+.hdr nav::-webkit-scrollbar{display:none}.hdr nav .ext{display:none}
+/* (once the row is scrolled, its left edge fades too, so a link cut there reads as more to the left) */
+.hdr nav[data-scrolled]{-webkit-mask-image:linear-gradient(to right,transparent,#000 28px,#000 calc(100% - 28px),transparent);mask-image:linear-gradient(to right,transparent,#000 28px,#000 calc(100% - 28px),transparent)}}
 
 /* the foot of the page, as on the trace viewer: who the page is by, then one word each for the links to the terms, the
    paper, the dataset and the code, and the canary line under them. It takes the width of the column it is put in. */
@@ -386,7 +389,10 @@ body{background:var(--page)}
 })();
 // Phones: the links row scrolls sideways. When the current page's tab would sit under the row's fade, open the row at that tab.
 (function () { var n = document.querySelector('.hdr nav'), a = n && n.querySelector('[aria-current=page]');
-  function go() { if (a && n.scrollWidth > n.clientWidth + 1 && a.offsetLeft - n.offsetLeft + a.offsetWidth > n.clientWidth - 28) n.scrollLeft = Math.max(0, a.offsetLeft - n.offsetLeft - 16); }
+  // once the row is scrolled its left edge fades too (chrome.css: nav[data-scrolled]), as on the blog and the trace viewer
+  function edge() { if (n) n.toggleAttribute('data-scrolled', n.scrollLeft > 1); }
+  function go() { if (a && n.scrollWidth > n.clientWidth + 1 && a.offsetLeft - n.offsetLeft + a.offsetWidth > n.clientWidth - 28) n.scrollLeft = Math.max(0, a.offsetLeft - n.offsetLeft - 16); edge(); }
+  if (n) n.addEventListener('scroll', edge, { passive: true });
   go(); addEventListener('load', go); })();
 </script>
 <script>

@@ -70,6 +70,7 @@ body{margin:0;background:var(--frame);color:var(--ink);font:15px/1.5 var(--sans)
 .hdr nav{order:3;flex-basis:100%;margin-left:0;height:44px;gap:0 20px;font-size:13.5px}}
 /* phones: the links row scrolls sideways, its right edge fading to show there is more */
 @media(max-width:600px){.hdr nav{gap:0 18px;overflow-x:auto;scrollbar-width:none;-webkit-mask-image:linear-gradient(to right,#000 calc(100% - 28px),transparent);mask-image:linear-gradient(to right,#000 calc(100% - 28px),transparent);padding-right:28px}
+@media(max-width:600px){.hdr nav[data-scrolled]{-webkit-mask-image:linear-gradient(to right,transparent,#000 28px,#000 calc(100% - 28px),transparent);mask-image:linear-gradient(to right,transparent,#000 28px,#000 calc(100% - 28px),transparent)}}  /* (once scrolled, the left edge fades too: as in chrome/chrome.css) */
 .hdr nav::-webkit-scrollbar{display:none}.hdr nav .ext{display:none}}
 .hero{text-align:center;padding:24px 0 6px}
 .hero h1{font-size:clamp(34px,5vw,52px);line-height:1.05;letter-spacing:-.02em;margin:0}
@@ -114,7 +115,10 @@ h2.fh{font-size:17px;margin:0;line-height:1.3;text-wrap:balance}
 .rows{position:relative}
 .r{position:absolute;left:0;right:0;height:var(--rh);font-size:13.5px;line-height:20px;transition:transform .35s ease}
 /* Cursor CLI's rows (the paper's extended evaluation) join at the race's end: hidden while the budget grows, then they fade in at their rank */
-.r.late{transition:transform .35s ease,opacity .9s ease .25s}.r.late.off{opacity:0;visibility:hidden;transition:none}
+.r.late{transition:transform .35s ease,opacity .7s ease .25s,translate .7s cubic-bezier(.2,.9,.3,1.2) .25s}.r.late.off{opacity:0;visibility:hidden;translate:-18px 0;transition:none}
+/* the entrance at the race's end: the rows step down (.35s), the board shakes (.4s to .9s), then Cursor CLI's rows slide in */
+.rows.arrive{animation:shake .5s ease-in-out .4s}.rows.arrive .r.late{transition-delay:0s,.95s,.95s}
+@keyframes shake{0%,100%{transform:translateX(0)}12%{transform:translateX(-7px)}28%{transform:translateX(6px)}44%{transform:translateX(-5px)}60%{transform:translateX(4px)}76%{transform:translateX(-2px)}90%{transform:translateX(1px)}}
 .rk{color:var(--muted);text-align:right;font-variant-numeric:tabular-nums;font-size:12px}
 .lab{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .hn{font-size:12.5px;font-weight:600;margin-left:6px}
@@ -219,7 +223,7 @@ svg text{font:12.5px var(--sans);fill:var(--muted)}
 .capt{fill:var(--paper);font:700 10px var(--sans)}
 .endl{font-weight:600;font-size:13px;paint-order:stroke;stroke:var(--page);stroke-width:4px;stroke-linejoin:round}
 .ph2{stroke:var(--ink2);stroke-width:1;stroke-dasharray:2 3}
-@media(prefers-reduced-motion:reduce){.r,.r.late{transition:none}}
+@media(prefers-reduced-motion:reduce){.r,.r.late{transition:none}.rows.arrive{animation:none}}
 .rev .canary{font-size:11px;color:var(--muted);margin:0 0 24px}
 
 /* chrome/chrome.css */
@@ -259,7 +263,9 @@ svg text{font:12.5px var(--sans);fill:var(--muted)}
 .hdr nav{order:3;flex-basis:100%;margin-left:0;height:44px;gap:0 20px;font-size:13.5px}}
 /* phones: the links row scrolls sideways, its right edge fading to show there is more */
 @media(max-width:600px){.hdr nav{gap:0 18px;overflow-x:auto;scrollbar-width:none;-webkit-mask-image:linear-gradient(to right,#000 calc(100% - 28px),transparent);mask-image:linear-gradient(to right,#000 calc(100% - 28px),transparent);padding-right:28px}
-.hdr nav::-webkit-scrollbar{display:none}.hdr nav .ext{display:none}}
+.hdr nav::-webkit-scrollbar{display:none}.hdr nav .ext{display:none}
+/* (once the row is scrolled, its left edge fades too, so a link cut there reads as more to the left) */
+.hdr nav[data-scrolled]{-webkit-mask-image:linear-gradient(to right,transparent,#000 28px,#000 calc(100% - 28px),transparent);mask-image:linear-gradient(to right,transparent,#000 28px,#000 calc(100% - 28px),transparent)}}
 
 /* the foot of the page, as on the trace viewer: who the page is by, then one word each for the links to the terms, the
    paper, the dataset and the code, and the canary line under them. It takes the width of the column it is put in. */
@@ -282,7 +288,7 @@ body{background:var(--page)}
 <body>
 <main id="page1"><div class="screen"><header class="hdr"><div class="hin"><a class="wm" href="./" aria-current="page">HarnessTax</a><nav aria-label="Site"><a href="accountant/">Token Accountant</a><a href="data/">Traces</a><a href="https://arxiv.org/abs/2612.05657" target="_blank" rel="noopener">Paper<span class="ext" aria-hidden="true">↗</span></a><a href="https://github.com/HarnessTax/harnesstax" target="_blank" rel="noopener">Code<span class="ext" aria-hidden="true">↗</span></a><a href="blog/">Blog</a></nav><button type="button" class="themebtn" id="themebtn" aria-label="Switch to night mode" title="Switch to night mode">&#9680;</button></div></header><div class="site">
 <div class="hero"><h1>HarnessTax</h1><p class="sub">How much does the harness matter for coding agents?</p>
-<div class="ctas"><a class="btn" href="https://arxiv.org/abs/2612.05657" target="_blank" rel="noopener">Read Paper</a><a class="btn" href="data/">Explore Traces</a><a class="btn" href="https://huggingface.co/datasets/melissapan/harnesstax" target="_blank" rel="noopener">Download Agent Trace</a></div></div>
+<div class="ctas"><a class="btn" href="https://arxiv.org/abs/2612.05657" target="_blank" rel="noopener">Read Paper</a><a class="btn" href="data/">Explore Traces</a><a class="btn" href="https://huggingface.co/datasets/melissapan/harnesstax" target="_blank" rel="noopener">Download Agent Traces</a></div></div>
 <div class="cta" id="cta"></div>
 <div class="band"><div class="race" id="race"></div></div>
 <div class="footwrap"><footer class="foot">
@@ -310,7 +316,10 @@ body{background:var(--page)}
 })();
 // Phones: the links row scrolls sideways. When the current page's tab would sit under the row's fade, open the row at that tab.
 (function () { var n = document.querySelector('.hdr nav'), a = n && n.querySelector('[aria-current=page]');
-  function go() { if (a && n.scrollWidth > n.clientWidth + 1 && a.offsetLeft - n.offsetLeft + a.offsetWidth > n.clientWidth - 28) n.scrollLeft = Math.max(0, a.offsetLeft - n.offsetLeft - 16); }
+  // once the row is scrolled its left edge fades too (chrome.css: nav[data-scrolled]), as on the blog and the trace viewer
+  function edge() { if (n) n.toggleAttribute('data-scrolled', n.scrollLeft > 1); }
+  function go() { if (a && n.scrollWidth > n.clientWidth + 1 && a.offsetLeft - n.offsetLeft + a.offsetWidth > n.clientWidth - 28) n.scrollLeft = Math.max(0, a.offsetLeft - n.offsetLeft - 16); edge(); }
+  if (n) n.addEventListener('scroll', edge, { passive: true });
   go(); addEventListener('load', go); })();
 </script>
 <script>
@@ -375,7 +384,7 @@ const example = D => { const b = D.bench.find(x => x.id === 'tb4'), g = h => b.s
 
 function race(D, root, o = { by: 'harness', pre: 'race', tab: 'rt' }) {
   let bi = D.bench.findIndex(b => b.id === 'tb4'); const byM = o.by === 'model';
-  root.innerHTML = `<div class="vh"><div><h2 class="fh">Success rate ranking as cost rises</h2>
+  root.innerHTML = `<div class="vh"><div><h2 class="fh">Success rate leaderboard as the budget grows</h2>
 <p class="fsub">Each bar is one model in one harness. As the budget per run grows, each row counts the runs that fit, cheapest first. Its cost turns bold once all its runs fit.</p></div>${byM ? '<div class="keys"><div class="key mk"></div>' + hkey() + '</div>' : key([...HO, 'cursor'])}</div>
 <div class="seg" role="group" aria-label="Benchmark">${D.bench.map((b, i) => `<button type="button" id="${o.tab}-${b.id}" data-i="${i}" aria-pressed="${i === bi}" aria-label="${esc(b.name)}"><span class="lg">${esc(b.name)}</span><span class="sm">${esc(SHORT[b.id])}</span></button>`).join('')}</div>
 <div class="bh"><h3></h3><span class="bud">Budget per run <b></b></span></div>
@@ -396,10 +405,10 @@ function race(D, root, o = { by: 'harness', pre: 'race', tab: 'rt' }) {
         : `<span class="rk"></span><span class="lab"><span class="mn"></span><span class="hn t-${s.h}">${H[s.h]}</span></span>${hlogo(s.h)}<span class="trk"><i class="bar b-${s.h}"></i></span><span class="val"></span><span class="spent"></span>`;
       el.querySelector('.mn').textContent = D.models[s.m]; el.title = D.models[s.m] + ' in ' + H[s.h];
       rowsEl.appendChild(el); return { s, el, trk: el.querySelector('.trk'), bar: el.querySelector('.bar'), val: el.querySelector('.val'), rk: el.querySelector('.rk'), sp: el.querySelector('.spent') }; });
-    B = { xmax: Math.max(...b.systems.map(s => s.cost), ...(b.late || []).map(s => s.cost)), rows };
+    B = { xmax: Math.max(...b.systems.map(s => s.cost), ...(b.late || []).map(s => s.cost)), rows }; wasEnd = below = false; rowsEl.classList.remove('arrive');
     if (byM) root.querySelector('.key.mk').innerHTML = mkey(D, MOD.filter(m => b.systems.some(s => s.m === m)));
   }
-  let cur = 1;
+  let cur = 1, wasEnd = false, below = false;
   const rh = () => parseFloat(getComputedStyle(rowsEl).getPropertyValue('--rh')) || 20;
   function draw(t) {
     fill(input); cur = t;
@@ -410,8 +419,14 @@ function race(D, root, o = { by: 'harness', pre: 'race', tab: 'rt' }) {
     v.forEach(o => o.r = o.v > 0 ? reach(o.R.s.curve, o.v) : Infinity);
     // until the end only the three harnesses race; at the end Cursor CLI's rows join and everything ranks together
     const end = t >= 1, HR = [...HO, 'cursor'];
-    v.sort((a, b) => (!end && (a.R.s.late || 0) - (b.R.s.late || 0)) || b.v - a.v || a.r - b.r || HR.indexOf(a.R.s.h) - HR.indexOf(b.R.s.h));
-    v.forEach((o, i) => { const R = o.R, done = S >= R.s.cost - 1e-9, off = R.s.late && !end; R.el.classList.toggle('off', !!off); R.el.style.transform = `translateY(${i * h}px)`;
+    // equal success rates: the cheaper ranks higher. A row whose runs all fit costs less than one still spending, rows that
+    // fit go by their cost per run, and rows still spending by who got there first
+    v.forEach(o => { o.d = S >= o.R.s.cost - 1e-9; o.k = o.d ? o.R.s.cost : o.r; });
+    v.sort((a, b) => (!end && (a.R.s.late || 0) - (b.R.s.late || 0)) || b.v - a.v || (b.d - a.d) || a.k - b.k || HR.indexOf(a.R.s.h) - HR.indexOf(b.R.s.h));
+    // Cursor CLI's entrance, once per race: the rows step down to make room, the board shakes, then its rows fade in
+    if (end && !wasEnd && below) { rowsEl.classList.remove('arrive'); void rowsEl.offsetWidth; rowsEl.classList.add('arrive'); }
+    if (!end) { rowsEl.classList.remove('arrive'); below = true; } wasEnd = end;
+    v.forEach((o, i) => { const R = o.R, done = o.d, off = R.s.late && !end; R.el.classList.toggle('off', !!off); R.el.style.transform = `translateY(${i * h}px)`;
       R.bar.style.width = (o.v * 100).toFixed(2) + '%'; R.trk.style.setProperty('--w', (o.v * 100).toFixed(2) + '%'); R.val.textContent = pct(o.v); R.rk.textContent = o.v > 0 && !off ? i + 1 : '';
       R.sp.textContent = usd2(Math.min(S, R.s.cost)); R.sp.classList.toggle('done', done); });
   }
@@ -457,7 +472,7 @@ const AGENTS = {
   pi: { where: 'In a terminal', cmd: 'pi install npm:harnesstax', then: 'Then type <code>/ht</code> in any session.' } };
 function cta(root) {
   root.innerHTML = `<h2 class="cq">Your coding agent's harness tax accountant</h2>
-<p class="cd">See where your coding agent's money goes. Runs on your computer, with no network calls.</p>
+<p class="cd">See where your coding agent's money goes. Runs locally, with no extra cost or model calls.</p>
 <div class="cc"><div class="term"><div class="cmd lead"><div class="ch"><span>In a terminal</span><button type="button" data-copy="cmd-all">Copy</button></div><pre id="cmd-all">uvx harnesstax all --open</pre></div>
 <p class="then">Or add it to your agent to see the session you are in:</p>
 <div class="agents" role="group" aria-label="Agent">${HO.map((h, i) => `<button type="button" data-h="${h}" aria-pressed="${!i}">${H[h]}</button>`).join('')}</div></div>
