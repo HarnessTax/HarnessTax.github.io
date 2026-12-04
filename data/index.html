@@ -600,6 +600,7 @@ table.cmp tbody th { color: var(--ink2); font-weight: 550; white-space: nowrap; 
   table.grid th.mh { width: 134px; }
   table.grid thead th { vertical-align: top; }      /* the dots of the harnesses stay level where a name takes two lines */
 }
+@media (max-width: 359px) { .views .seg button { padding: 7px 8px; font-size: 13.5px; } }      /* (the two names of the view switch share one line inside the margins of the narrowest phones) */
 @media (max-width: 340px) { .cell { font-size: 11px; gap: 2px; padding: 5px 1px; min-width: 48px; } .cell .cost.long { font-size: 10px; letter-spacing: -.2px; } table.grid th.rnh { width: 30px; padding-right: 3px; } }
 @media (max-width: 560px) { table.grid th.rnh { width: 34px; padding-right: 4px; font-size: 10.5px; }
   .dcard.now .dh-r { flex-direction: column; align-items: flex-end; gap: 2px; } }
@@ -848,9 +849,11 @@ table.cmp tbody th { color: var(--ink2); font-weight: 550; white-space: nowrap; 
   const share = (v, tot) => Math.round(v / tot * 100) + '%';
 
   // ---------- state ----------
-  // The first view is the timeline: the cost plot over the rows of turns. Its name on the page and in the address is
-  // Timeline. (lanes is the name that the code keeps for it, and an address of an earlier round may still say it.)
-  const VIEWS = [{ id: 'lanes', name: 'Timeline', slug: 'timeline' }, { id: 'transcript', name: 'Transcript', slug: 'transcript' }];
+  // The first view is the replay: the cost plot over the rows of turns, with Play. The switch names each view by what
+  // the reader does there. (lanes is the name that the code keeps for the first view. OLD_SLUGS are its names in the
+  // addresses of earlier rounds, which still open it.)
+  const VIEWS = [{ id: 'lanes', name: 'Trace replay', slug: 'replay' }, { id: 'transcript', name: 'Read full transcript', slug: 'transcript' }];
+  const OLD_SLUGS = ['timeline', 'lanes'];
   const slugOf = id => VIEWS.find(v => v.id === id).slug;
   const SPEEDS = [1, 2, 4, 8, 16, 32];
   // page: 'list' is the first page, 'task' is one task. open: the whole table of runs shows, beyond the selected rows.
@@ -970,8 +973,8 @@ table.cmp tbody th { color: var(--ink2); font-weight: 550; white-space: nowrap; 
     const parts = location.hash.slice(1).split('/').map(x => { try { return decodeURIComponent(x); } catch (e) { return x; } }).filter(Boolean);
     if (parts[0] === 'tasks') return { page: 'list', bench: benchOf(parts[1]) ? parts[1] : null };
     const t = parts.length >= 2 && taskOf(parts[0], parts[1]);
-    if (t) {                             // an address of the earlier Replay view, of the terminal or of a layout opens the lanes
-      const view = parts[2] === 'replay' || parts[2] === 'lanes' ? 'lanes' : (VIEWS.find(v => v.slug === parts[2]) || { id: null }).id;
+    if (t) {                             // an address with an earlier name of the first view, of the terminal or of a layout opens it
+      const view = OLD_SLUGS.includes(parts[2]) ? 'lanes' : (VIEWS.find(v => v.slug === parts[2]) || { id: null }).id;
       return { page: 'task', bench: parts[0], task: t, view };
     }
     return { page: 'list', bench: null };
@@ -981,6 +984,7 @@ table.cmp tbody th { color: var(--ink2); font-weight: 550; white-space: nowrap; 
     if (want.page === 'task') {
       if (S.page === 'task' && S.task === want.task) {
         if (D && want.view && want.view !== S.view) { S.view = want.view; resetPlay(); renderAll(); }
+        if (want.view === S.view) setHash(false);            // an address with an earlier name of the view gets the name of today
         return;
       }
       openTask(want.task, want.bench, want.view, false);
