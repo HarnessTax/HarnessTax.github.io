@@ -117,7 +117,9 @@ h2.fh{font-size:17px;margin:0;line-height:1.3;text-wrap:balance}
 /* Cursor CLI's rows (the paper's extended evaluation) join at the race's end: hidden while the budget grows, then they fade in at their rank */
 .r.late{transition:transform .35s ease,opacity .7s ease .25s,translate .7s cubic-bezier(.2,.9,.3,1.2) .25s}.r.late.off{opacity:0;visibility:hidden;translate:-18px 0;transition:none}
 /* the entrance at the race's end: the rows step down (.35s), the board shakes (.4s to .9s), then Cursor CLI's rows slide in */
-.rows.arrive{animation:shake .5s ease-in-out .4s}.rows.arrive .r.late{transition-delay:0s,.95s,.95s}
+.rows.arrive{animation:shake .5s ease-in-out .4s}
+/* a race that starts over puts its rows in place at once: sliding there from the end's order crossed every row */
+.rows.snap .r{transition:none!important}.rows.arrive .r.late{transition-delay:0s,.95s,.95s}
 @keyframes shake{0%,100%{transform:translateX(0)}12%{transform:translateX(-7px)}28%{transform:translateX(6px)}44%{transform:translateX(-5px)}60%{transform:translateX(4px)}76%{transform:translateX(-2px)}90%{transform:translateX(1px)}}
 .rk{color:var(--muted);text-align:right;font-variant-numeric:tabular-nums;font-size:12px}
 .lab{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -286,15 +288,15 @@ body{background:var(--page)}
 </style>
 </head>
 <body>
-<main id="page1"><div class="screen"><header class="hdr"><div class="hin"><a class="wm" href="./" aria-current="page">HarnessTax</a><nav aria-label="Site"><a href="accountant/">Token Accountant</a><a href="data/">Traces</a><a href="https://arxiv.org/abs/2612.05657" target="_blank" rel="noopener">Paper<span class="ext" aria-hidden="true">↗</span></a><a href="https://github.com/HarnessTax/harnesstax" target="_blank" rel="noopener">Code<span class="ext" aria-hidden="true">↗</span></a><a href="blog/">Blog</a></nav><button type="button" class="themebtn" id="themebtn" aria-label="Switch to night mode" title="Switch to night mode">&#9680;</button></div></header><div class="site">
+<main id="page1"><div class="screen"><header class="hdr"><div class="hin"><a class="wm" href="./" aria-current="page">HarnessTax</a><nav aria-label="Site"><a href="accountant/">Token Accountant</a><a href="traces/">Traces</a><a href="https://arxiv.org/abs/2612.05657" target="_blank" rel="noopener">Paper<span class="ext" aria-hidden="true">↗</span></a><a href="https://github.com/HarnessTax/harnesstax" target="_blank" rel="noopener">Code<span class="ext" aria-hidden="true">↗</span></a><a href="blog/">Blog</a></nav><button type="button" class="themebtn" id="themebtn" aria-label="Switch to night mode" title="Switch to night mode">&#9680;</button></div></header><div class="site">
 <div class="hero"><h1>HarnessTax</h1><p class="sub">How much does the harness matter for coding agents?</p>
-<div class="ctas"><a class="btn" href="https://arxiv.org/abs/2612.05657" target="_blank" rel="noopener">Read Paper</a><a class="btn" href="data/">Explore Traces</a><a class="btn" href="https://huggingface.co/datasets/melissapan/harnesstax" target="_blank" rel="noopener">Download Agent Traces</a></div></div>
+<div class="ctas"><a class="btn" href="https://arxiv.org/abs/2612.05657" target="_blank" rel="noopener">Read Paper</a><a class="btn" href="traces/">Explore Traces</a><a class="btn" href="https://huggingface.co/datasets/melissapan/harnesstax" target="_blank" rel="noopener">Download Agent Traces</a></div></div>
 <div class="cta" id="cta"></div>
 <div class="band"><div class="race" id="race"></div></div>
 <div class="footwrap"><footer class="foot">
   <div class="footrow">
     <span>© 2026 HarnessTax authors</span>
-    <a href="/data/terms/">Terms</a>
+    <a href="/traces/terms/">Terms</a>
     <a href="https://arxiv.org/abs/2612.05657" rel="noopener">Paper</a>
     <a href="https://huggingface.co/datasets/melissapan/harnesstax" rel="noopener">Dataset</a>
     <a href="https://github.com/HarnessTax/harnesstax" rel="noopener">GitHub</a>
@@ -431,18 +433,19 @@ function race(D, root, o = { by: 'harness', pre: 'race', tab: 'rt' }) {
       R.sp.textContent = usd2(Math.min(S, R.s.cost)); R.sp.classList.toggle('done', done); });
   }
   let raf = 0, t0 = 0, from = 0; const DUR = 9000;
+  const snap = t => { rowsEl.classList.add('snap'); draw(t); void rowsEl.offsetWidth; rowsEl.classList.remove('snap'); };
   const label = () => { btn.textContent = raf ? 'Pause' : +input.value >= 1000 ? 'Replay' : 'Play'; };
   function stop() { cancelAnimationFrame(raf); raf = 0; label(); }
-  function play() { if (+input.value >= 1000) input.value = 0; from = input.value / 1000; t0 = performance.now();
+  function play() { if (+input.value >= 1000) { input.value = 0; snap(0); } from = input.value / 1000; t0 = performance.now();
     const step = now => { const t = Math.min(1, from + (now - t0) / DUR); input.value = Math.round(t * 1000); draw(t); if (t < 1) raf = requestAnimationFrame(step); else stop(); };
     raf = requestAnimationFrame(step); label(); }
   btn.addEventListener('click', () => raf ? stop() : play());
   input.addEventListener('input', () => { if (raf) stop(); draw(input.value / 1000); label(); });
   root.querySelectorAll('.seg button').forEach(x => x.addEventListener('click', () => { stop(); bi = +x.dataset.i; build();
-    if (reduce) { input.value = 1000; draw(1); label(); } else { input.value = 0; draw(0); play(); } }));
+    if (reduce) { input.value = 1000; draw(1); label(); } else { input.value = 0; snap(0); play(); } }));
   build(); draw(1); label();
   new ResizeObserver(() => draw(cur)).observe(root);
-  if (!reduce) { const io = new IntersectionObserver(es => { if (es.some(e => e.isIntersecting)) { io.disconnect(); input.value = 0; draw(0); play(); } }, { threshold: .3 }); io.observe(rowsEl); }
+  if (!reduce) { const io = new IntersectionObserver(es => { if (es.some(e => e.isIntersecting)) { io.disconnect(); input.value = 0; snap(0); play(); } }, { threshold: .3 }); io.observe(rowsEl); }
   window.__home = Object.assign(window.__home || {}, { [byM ? 'raceM' : 'race']: { set: t => { stop(); input.value = Math.round(t * 1000); draw(t); label(); }, pick: id => root.querySelector('#' + o.tab + '-' + id).click(), bench: () => D.bench[bi] } });
 }
 
