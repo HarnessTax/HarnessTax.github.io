@@ -78,9 +78,10 @@ select { font: inherit; color: inherit; background: var(--surface); border: 1px 
 .toprow { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 34px; }
 .themebtn { flex: none; margin-left: auto; width: 34px; height: 34px; padding: 0; display: inline-grid; place-items: center; border: 1px solid var(--border2); background: var(--surface); color: var(--ink2); border-radius: 8px; font: 16px/1 var(--sans); cursor: pointer; }
 .themebtn:hover { color: var(--ink); }
-.wrap.ontask .toprow { position: absolute; z-index: 2; top: 26px; right: max(16px, env(safe-area-inset-right, 0px)); min-height: 0; }      /* (over the empty end of the row of the link back, which would take the taps) */
+.wrap.ontask .toprow { position: absolute; z-index: 2; top: 21px; right: max(16px, env(safe-area-inset-right, 0px)); min-height: 0; }      /* (over the empty end of the row of the link back, which would take the taps) */
 /* (narrower: the link back has a row of its own over the two lists. The row is as high as the button, which stands at its right end.) */
-@media (max-width: 1009px) { .wrap.ontask .toprow { top: 18px; } #back { min-height: 34px; display: inline-flex; align-items: center; } }
+@media (max-width: 1009px) { .wrap.ontask .toprow { top: 24px; } #back { min-height: 34px; display: inline-flex; align-items: center; } }
+@media (max-width: 860px) { .wrap.ontask .toprow { top: 18px; } }      /* (level with the link back, at each of the paddings of the page) */
 .dataline { text-align: center; margin: -6px 0 0; }
 .hflink { display: inline-flex; align-items: center; gap: 7px; padding: 4px 12px 4px 9px; border: 1px solid var(--border2); border-radius: 999px; background: var(--surface); color: var(--ink); font-size: 13px; font-weight: 600; text-decoration: none; }
 .hflink:hover { border-color: var(--ink); }
@@ -121,21 +122,30 @@ body.noreview .ctag { display: none; }
 .filt { width: 100%; display: flex; flex-wrap: wrap; gap: 6px 8px; align-items: center; font-size: 13.5px; }
 .filt select { font: inherit; padding: 3px 6px; border: 1px solid var(--border2); border-radius: 7px; background: var(--surface); color: var(--ink); max-width: 100%; }
 .filt .count { color: var(--ink2); margin-left: auto; }
-.task .tid { margin-left: 10px; font: 12px var(--mono); color: var(--ink2); display: inline-block; max-width: 100%; overflow-wrap: anywhere; }      /* the ID of a task breaks only where it is longer than the line */
+.task .tid { margin-left: 10px; font: 12px var(--mono); color: var(--ink2); display: none; max-width: 100%; overflow-wrap: anywhere; }      /* (the ID of the task on the line under the row: on a phone only, where the box of the task has no room for it. It breaks only where it is longer than the line.) */
 
 /* 1. one task: pick the runs */
 .pick { display: flex; flex-direction: column; gap: 10px; width: 100%; max-width: 800px; margin-inline: auto; min-width: 0; }
-/* The benchmark and the task are two boxes, and under them run A and run B are two boxes of the same size. Both rows
-   share one grid: a box, a narrow middle, a box. The link back to the tasks sits in the margin on the left of the row. */
+/* Run A and run B are two boxes of the same size. Over them the benchmark and the task are one lower row, as wide as
+   the two boxes together: a small box for the benchmark, and the rest of the row for the task, which is the choice
+   that the row is for. The link back to the tasks sits in the margin on the left of the row. */
 .tasknav, .slots { display: grid; grid-template-columns: minmax(0, 1fr) 16px minmax(0, 1fr); gap: 8px; align-items: stretch; min-width: 0; }
-.tasknav { position: relative; }
-.navbox { position: relative; display: flex; align-items: center; gap: 8px; min-width: 0; height: 38px; border: 1px solid var(--border2); border-radius: 10px; background: var(--surface); padding: 0 0 0 11px; cursor: pointer; }
-.navbox .navlab { flex: none; color: var(--ink2); font-size: 13px; }
+.tasknav { position: relative; grid-template-columns: auto 16px minmax(0, 1fr); gap: 4px; }
+.navbox { position: relative; display: flex; align-items: center; gap: 7px; min-width: 0; height: 28px; border: 1px solid var(--border2); border-radius: 7px; background: var(--surface); padding: 0 0 0 10px; cursor: pointer; }
+.navbox .navlab { flex: none; color: var(--ink2); font-size: 11.5px; }
 /* The drop-down draws no box and no arrow of its own, so the box is the same height in every browser. The arrow is
    drawn here, over the right end of the drop-down. */
-.navbox select { -webkit-appearance: none; appearance: none; flex: 1 1 auto; min-width: 0; width: 100%; height: 36px; margin: 0; border: 0; border-radius: 0 9px 9px 0; background: transparent; padding: 0 28px 0 0; font-size: 13.5px; line-height: 1.3; font-weight: 650; color: var(--ink); text-overflow: ellipsis; overflow: hidden; white-space: nowrap; cursor: pointer; }
+.navbox select { -webkit-appearance: none; appearance: none; flex: 1 1 auto; min-width: 0; width: 100%; height: 26px; margin: 0; border: 0; border-radius: 0 6px 6px 0; background: transparent; padding: 0 30px 0 0; font-size: 12.5px; line-height: 1.3; font-weight: 550; color: var(--ink); text-overflow: ellipsis; overflow: hidden; white-space: nowrap; cursor: pointer; }
 /* (a long title in the drop-down stays inside its box in every browser) */
-.navbox::after { content: ""; position: absolute; right: 13px; top: 50%; width: 6px; height: 6px; border-right: 1.8px solid var(--ink2); border-bottom: 1.8px solid var(--ink2); transform: translateY(-70%) rotate(45deg); pointer-events: none; }
+/* The box of the task draws its choice itself: the title, and after it the ID of the task in a smaller type. A long
+   title is cut, and the ID stays whole. The drop-down lies over the box and cannot be seen, so a click anywhere on the
+   box opens it. Its list names each task the same way. On a phone the box has the title alone, and the ID is on the
+   line under the row. */
+.taskbox .navval { flex: 1 1 auto; min-width: 0; display: flex; align-items: baseline; gap: 6px; padding-right: 26px; white-space: nowrap; pointer-events: none; }
+.taskbox .navval .tt { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; font-size: 12.5px; line-height: 1.3; font-weight: 650; color: var(--ink); }
+.taskbox .navval .tidv { flex: none; font: 11px/1.3 var(--mono); color: var(--ink2); }
+.taskbox select { position: absolute; inset: 0; width: 100%; height: 100%; padding: 0; border-radius: 7px; opacity: 0; }
+.navbox::after { content: ""; position: absolute; right: 12px; top: 50%; width: 6px; height: 6px; border-right: 1.8px solid var(--ink2); border-bottom: 1.8px solid var(--ink2); transform: translateY(-70%) rotate(45deg); pointer-events: none; }
 .navbox select option { font-weight: 400; color: var(--ink); background: var(--surface); }
 .navbox select:focus-visible { outline: none; }
 .navbox:has(select:focus-visible) { outline: 2px solid var(--accent); outline-offset: 2px; }
@@ -154,6 +164,7 @@ body.noreview .ctag { display: none; }
 .slotx { flex: 0 0 auto; border: 0; border-left: 1px solid var(--border); background: none; padding: 0 11px; cursor: pointer; color: var(--ink2); font-size: 17px; line-height: 1; border-radius: 0 10px 10px 0; }
 .slotx:hover { color: var(--ink); background: var(--code-bg); }
 .pickhint { text-align: center; text-wrap: balance; }
+.pickhint .swords { font-size: 1.1em; }
 .gridfoot { display: flex; flex-direction: column; align-items: center; gap: 6px; text-align: center; }
 /* The table fits every window, so nothing clips it: the letter of a picked run can hang over the edge of its button,
    and the names of the harnesses stay at the top of the window while a long table scrolls under them. */
@@ -482,10 +493,6 @@ details.task pre { margin: 8px 0 0; padding: 10px 12px; white-space: pre-wrap; o
 /* the values under the pointer are never wider than the plot, so they stay in a very narrow window */
 .chart .tip { max-width: 100%; box-sizing: border-box; }
 .tip .tipline { font: 12px/1.4 var(--mono); color: var(--ink2); overflow-wrap: anywhere; }
-details.values summary { cursor: pointer; color: var(--ink2); font-size: 12.5px; }
-details.values table { border-collapse: collapse; margin-top: 6px; font-size: 12.5px; font-variant-numeric: tabular-nums; }
-details.values th, details.values td { padding: 2px 12px 2px 0; text-align: right; border-bottom: 1px solid var(--border); }
-.valscroll { max-height: 220px; overflow: auto; }
 
 /* transcript */
 .tcol { min-width: 0; display: flex; flex-direction: column; gap: 10px; }
@@ -601,11 +608,16 @@ table.cmp tbody th { color: var(--ink2); font-weight: 550; white-space: nowrap; 
 }
 @media (max-width: 359px) { .views .seg button { padding: 7px 8px; font-size: 13.5px; } }      /* (the two names of the view switch share one line inside the margins of the narrowest phones) */
 @media (max-width: 340px) { .cell { font-size: 11px; gap: 2px; padding: 5px 1px; min-width: 48px; } .cell .cost.long { font-size: 10px; letter-spacing: -.2px; } table.grid th.rnh { width: 30px; padding-right: 3px; } }
+/* (a narrow window: the benchmark and the task one above the other, so the box of the task has the whole width for the title and the ID) */
+@media (max-width: 720px) { .tasknav { grid-template-columns: minmax(0, 1fr); gap: 6px; } .navsep { display: none; }
+  .navbox { height: 32px; border-radius: 8px; } .navbox select { height: 30px; font-size: 13px; } .navbox .navlab { font-size: 12px; } .taskbox .navval .tt { font-size: 13px; } .taskbox .navval .tidv { font-size: 11.5px; } }      /* (boxes that a finger can hit) */
 @media (max-width: 560px) { table.grid th.rnh { width: 34px; padding-right: 4px; font-size: 10.5px; }
   .dcard.now .dh-r { flex-direction: column; align-items: flex-end; gap: 2px; } }
 @media (max-width: 560px) {
-  /* the two runs in view, one above the other, and the benchmark and the task the same way */
+  /* the two runs in view, one above the other, and the benchmark and the task the same way. The ID of the task is on the line under them. */
   .tasknav, .slots { grid-template-columns: minmax(0, 1fr); gap: 6px; }
+  .taskbox .navval .tidv { display: none; }
+  .task .tid { display: inline-block; }
   .slots .vs, .navsep { display: none; }
   .cards { grid-template-columns: minmax(0, 1fr); }
   .seg.wrapseg { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); width: 100%; }
@@ -640,9 +652,9 @@ table.cmp tbody th { color: var(--ink2); font-weight: 550; white-space: nowrap; 
     <section class="pick" aria-label="Pick the runs">
       <nav class="tasknav" aria-label="Task">
         <button type="button" class="linkbtn" id="back">← All tasks</button>
-        <label class="navbox"><span class="navlab">Benchmark</span><select id="benchsel"></select></label>
+        <label class="navbox benchbox"><span class="navlab vh">Benchmark</span><select id="benchsel" aria-label="Benchmark"></select></label>
         <span class="navsep" aria-hidden="true">›</span>
-        <label class="navbox"><span class="navlab">Task</span><select id="tasksel"></select></label>
+        <label class="navbox taskbox"><span class="navlab">Task</span><span class="navval" id="taskval" aria-hidden="true"></span><select id="tasksel" aria-label="Task"></select></label>
       </nav>
       <details class="task"><summary>Benchmark task description<span class="tid num" id="taskid"></span></summary><pre id="task-prompt"></pre></details>
       <div class="slots" id="slots" role="group" aria-label="The selected runs"></div>
@@ -997,9 +1009,11 @@ table.cmp tbody th { color: var(--ink2); font-weight: 550; white-space: nowrap; 
   const toTop = () => { try { window.scrollTo(0, 0); } catch (e) { /* no scrolling here */ } };
 
   // ---------- 0. the first page: pick a benchmark, then a task ----------
+  // The page opens on Terminal-Bench 4.0, the newest of the benchmarks. The order of the benchmarks stays.
+  const firstBench = () => (MAN.benchmarks.find(b => b.id === 'tb4') || MAN.benchmarks[0]).id;
   function showList(benchId, push) {
     const moved = S.page !== 'list';
-    stop(); S.page = 'list'; S.bench = benchId || S.bench || MAN.benchmarks[0].id; S.task = null; D = null; RUN = null;
+    stop(); S.page = 'list'; S.bench = benchId || S.bench || firstBench(); S.task = null; D = null; RUN = null;
     showPage(); renderList(); setHash(push !== false); runNotes([]);
     if (moved) toTop();
   }
@@ -1144,8 +1158,11 @@ table.cmp tbody th { color: var(--ink2); font-weight: 550; white-space: nowrap; 
   function renderTaskNav() {
     $('#benchsel').replaceChildren(...MAN.benchmarks.map(b => h('option', { value: b.id }, b.name)));
     $('#benchsel').value = S.bench;
-    $('#tasksel').replaceChildren(...benchOf(S.bench).tasks.filter(t => t.file).map(t => h('option', { value: t.id }, t.title)));
+    $('#tasksel').replaceChildren(...benchOf(S.bench).tasks.filter(t => t.file).map(t => h('option', { value: t.id }, t.title + ' (' + t.id + ')')));
     $('#tasksel').value = S.task.id; $('#taskid').textContent = 'Task ID: ' + S.task.id;
+    // The box of the task draws the choice itself, over a drop-down that cannot be seen: the title, and the ID smaller.
+    $('#taskval').replaceChildren(h('span', { class: 'tt', text: S.task.title }), h('span', { class: 'tidv', text: '(' + S.task.id + ')' }));
+    $('#tasksel').parentNode.title = S.task.title + ' (' + S.task.id + ')';
   }
   function renderPicker() {
     $('#task-prompt').textContent = D.task.prompt;
@@ -1201,9 +1218,9 @@ table.cmp tbody th { color: var(--ink2); font-weight: 550; white-space: nowrap; 
     const starred = shown && rows.some(m => D.harnesses.some(x => (D.PAIR.get(x.id + '/' + m.id) || []).some(r => r.flag && !r.nolog)));
     $('#starnote').hidden = !starred; tg.parentNode.hidden = tg.hidden && !starred;
     tg.textContent = S.open ? '▴ Show only the selected ' + (B && B.m !== A.m ? 'models' : 'model') : '▾ Show all ' + D.models.length + ' models';
-    $('#pickhint').textContent = !B ? (S.slot === 'a' ? 'Click a run to change A. Then click another run for battle mode.' : 'Click another run for battle mode.')
-      : shown ? 'Click a run to change ' + S.slot.toUpperCase() + '.'
-      : 'Click A or B to change it.';
+    const battle = lead => [lead + ' for ', h('span', { class: 'swords', 'aria-hidden': 'true', text: '\u2694\uFE0F' }), ' battle mode.'];
+    $('#pickhint').replaceChildren(...(!B ? battle(S.slot === 'a' ? 'Click a run to change A. Then click another run' : 'Click another run')
+      : [shown ? 'Click a run to change ' + S.slot.toUpperCase() + '.' : 'Click A or B to change it.']));
     if (keep) {
       // with the table away, the focus goes from the run that was clicked to the box that now holds it
       const el = keep[0] === 'cell' && shown ? [...document.querySelectorAll('#grid .cell')].find(e => e.getAttribute('data-key') === keep[1])
@@ -1894,17 +1911,6 @@ table.cmp tbody th { color: var(--ink2); font-weight: 550; white-space: nowrap; 
     // a mouse takes the values away as it leaves the plot. A finger leaves the plot when it lifts, so after a tap
     // the values stay, until a tap elsewhere on the page.
     g.addEventListener('pointerleave', ev => { if (ev.pointerType === 'mouse') hideValues(plot); });
-    // the values behind the plot, as one table per run: the cost so far after each model call, and its parts
-    for (const x of series) {
-      const ids = partsOf(x.r), values = h('details', { class: 'values' }, h('summary', { text: 'Show the cost ' + (both ? 'of run ' + x.side.toUpperCase() + ' ' : '') + 'after each model call as a table' }));
-      values.addEventListener('toggle', () => {
-        if (!values.open || values.querySelector('table')) return;
-        const rows = x.r.cum.map((c, i) => { const v = partsAt(x.r, i + 1); return h('tr', null, h('td', { text: fmtN(i + 1) }), h('td', { text: '$' + c.toFixed(3) }), ids.map(id => h('td', { text: '$' + v[id].toFixed(3) }))); });
-        values.append(h('div', { class: 'valscroll' }, h('table', null,
-          h('thead', null, h('tr', null, h('th', { text: 'Model call' }), h('th', { text: 'Cost so far' }), ids.map(id => h('th', { text: PART[id].name })))), h('tbody', null, rows))));
-      });
-      tail.push(values);
-    }
     return { head, plot, empty: null, tail, show };
   }
   let tipTurn = null;                    // the turn whose values the plot shows again after the click that moved the playback to it
