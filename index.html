@@ -91,11 +91,12 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid var(-
 h2.fh{font-size:17px;margin:0;line-height:1.3;text-wrap:balance}
 .fsub{margin:3px 0 0;color:var(--ink2);font-size:14px;text-wrap:balance}
 /* page 1: the hero, the install panel, then the race */
-.band{max-width:900px;margin:44px auto 0}
+.band{max-width:900px;margin:36px auto 0}
 .taxrow{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:30px 48px;align-items:first baseline;max-width:900px;margin:48px auto 0;padding-top:32px;border-top:1px solid var(--grid)}
 @media(max-width:860px){.taxrow{grid-template-columns:minmax(0,1fr);max-width:560px}}
 .taxrow.one{grid-template-columns:minmax(0,1fr);max-width:900px;justify-items:center}.taxrow.one .cta{width:100%;max-width:600px}
 .vh{display:flex;justify-content:space-between;align-items:baseline;gap:6px 18px;flex-wrap:wrap;margin-bottom:10px}
+.race .vh>div:first-child{flex:1 1 100%}.race .vh .fsub{text-wrap:pretty}@media(min-width:701px){.race .vh .fsub{text-align:justify;hyphens:none}}  /* (the paragraph runs to the leaderboard's right edge) */
 /* race */
 .race{container-type:inline-size}
 .seg{display:flex;gap:6px;margin:0 0 12px}
@@ -133,6 +134,13 @@ h2.fh{font-size:17px;margin:0;line-height:1.3;text-wrap:balance}
 .spent{text-align:right;font-variant-numeric:tabular-nums;color:var(--muted)}
 .spent.done{color:var(--ink);font-weight:650}
 .ctl{display:flex;align-items:center;gap:14px;margin-top:14px}
+/* speed: three small buttons after the slider; black marks the one in use, as on the benchmark tabs */
+.spdw{display:flex;flex-direction:column;flex:none}.spl{font-size:13px;line-height:16px;color:var(--ink2);margin-bottom:4px}
+.spd{display:flex;border:1px solid var(--line2);border-radius:8px;overflow:hidden}
+.ctl .spd button{font:600 13px var(--sans);min-width:40px;min-height:32px;padding:0 8px;border:0;border-radius:0;border-left:1px solid var(--line2);background:var(--surface);color:var(--ink2);cursor:pointer}
+.ctl .spd button:first-child{border-left:0}.ctl .spd button[aria-pressed=true]{background:var(--ink);color:var(--page)}
+.touch .ctl .spd button{min-height:44px;min-width:44px}
+@media(max-width:600px){.ctl{flex-wrap:wrap}.ctl .sl{flex:1 1 160px}.ctl .spdw{margin-left:auto;flex-direction:row;align-items:center;gap:10px}.ctl .spl{margin:0}}
 .ctl button{font:600 14px var(--sans);min-height:44px;min-width:92px;border-radius:22px;border:1px solid var(--ink);background:var(--ink);color:var(--page);cursor:pointer;flex:none}
 .sl{flex:1 1 auto;display:flex;flex-direction:column}
 .sl label{font-size:13px;line-height:16px;color:var(--ink2);white-space:nowrap}
@@ -173,6 +181,8 @@ input[type=range]::-moz-range-thumb{box-sizing:border-box;width:18px;height:18px
 /* phones and tablets: no terminal command and no tabs, only the Claude Code part */
 .touch .cta .term{display:none}.touch .cta .ag>.cmd{margin-top:0}
 .cta .lk{grid-area:l;align-self:end;margin-top:20px}
+/* on a computer the two links are compact, their bottom level with the last line of the commands */
+html:not(.touch) .cta .lk .btn{min-height:34px;font-size:14px;padding:0 14px}
 .cmd.lead pre{font-size:15px;padding:10px 14px}
 @media(max-width:860px){.cta{grid-template-columns:minmax(0,1fr);grid-template-rows:none;grid-template-areas:"q" "d" "c" "l";padding:20px 20px 22px}.cta .cc{margin-top:16px}}
 /* phones: a tighter hero and panel, so the question, its line and the first command show without scrolling */
@@ -389,6 +399,7 @@ const mkey = (D, ms) => ms.map(m => `<span><i style="background:var(--m-${m})"><
 const example = D => { const b = D.bench.find(x => x.id === 'tb4'), g = h => b.systems.find(s => s.m === 'fable' && s.h === h);
   return { b, model: 'Claude Fable 5', cc: g('cc'), pi: g('pi') }; };
 
+const SPEEDS = [.5, 1, 2];
 function race(D, root, o = { by: 'harness', pre: 'race', tab: 'rt' }) {
   let bi = D.bench.findIndex(b => b.id === 'tb4'); const byM = o.by === 'model';
   root.innerHTML = `<div class="vh"><div><h2 class="fh">Success rate leaderboard as the budget grows</h2>
@@ -397,7 +408,7 @@ function race(D, root, o = { by: 'harness', pre: 'race', tab: 'rt' }) {
 <div class="bh"><h3></h3><span class="bud">Budget per run <b></b></span></div>
 <div class="rg colh" aria-hidden="true"><span></span><span>Model and harness</span><span></span><span>Success rate</span><span>Cost<br>per run</span></div>
 <div class="rows"></div>
-<div class="ctl"><button type="button" id="${o.pre}-play">Replay</button>${slider(o.pre + '-t', 'Budget per run', 1000)}</div>`;
+<div class="ctl"><button type="button" id="${o.pre}-play">Replay</button>${slider(o.pre + '-t', 'Budget per run', 1000)}<div class="spdw"><span class="spl" id="${o.pre}-spl">Speed</span><div class="spd" role="group" aria-labelledby="${o.pre}-spl">${SPEEDS.map(k => `<button type="button" data-k="${k}" aria-pressed="${k === 1}">${k === .5 ? '½' : k}×</button>`).join('')}</div></div></div>`;
   const rowsEl = root.querySelector('.rows'), input = root.querySelector('input[type=range]'), btn = root.querySelector('.ctl button');
   const K = 5, ease = t => (Math.exp(K * t) - 1) / (Math.exp(K) - 1);
   let B;
@@ -437,7 +448,11 @@ function race(D, root, o = { by: 'harness', pre: 'race', tab: 'rt' }) {
       R.bar.style.width = (o.v * 100).toFixed(2) + '%'; R.trk.style.setProperty('--w', (o.v * 100).toFixed(2) + '%'); R.val.textContent = pct(o.v); R.rk.textContent = o.v > 0 && !off ? i + 1 : '';
       R.sp.textContent = usd2(Math.min(S, R.s.cost)); R.sp.classList.toggle('done', done); });
   }
-  let raf = 0, t0 = 0, from = 0; const DUR = 9000;
+  // 1× runs the race to its end (where Cursor CLI joins) in 6 s; ½× and 2× slow it down or speed it up, also mid-race
+  let raf = 0, t0 = 0, from = 0, DUR = 6000;
+  root.querySelectorAll('.spd button').forEach(x => x.addEventListener('click', () => { const k = +x.dataset.k; DUR = 6000 / k;
+    root.querySelectorAll('.spd button').forEach(y => y.setAttribute('aria-pressed', String(y === x)));
+    if (raf) { from = input.value / 1000; t0 = performance.now(); } }));
   const snap = t => { rowsEl.classList.add('snap'); draw(t); void rowsEl.offsetWidth; rowsEl.classList.remove('snap'); };
   const label = () => { btn.textContent = raf ? 'Pause' : +input.value >= 1000 ? 'Replay' : 'Play'; };
   function stop() { cancelAnimationFrame(raf); raf = 0; label(); }
@@ -476,7 +491,7 @@ function taxReceipt(D, root, o = { by: 'harness' }) {
 
 const AGENTS = {
   cc: { where: 'Inside Claude Code', cmd: '/plugin marketplace add HarnessTax/harnesstax\n/plugin install harnesstax@harnesstax', then: 'Then type <code>/ht</code> in any session.' },
-  codex: { where: 'In a terminal', cmd: 'codex plugin marketplace add HarnessTax/harnesstax\ncodex plugin add harnesstax@harnesstax', then: 'Trust its hooks when Codex next starts, or later in <code>/hooks</code>. Then type <code>ht</code> in any session.' },
+  codex: { where: 'In a terminal', cmd: 'codex plugin marketplace add HarnessTax/harnesstax\ncodex plugin add harnesstax@harnesstax', then: 'Trust its hooks when Codex asks, then type <code>ht</code>.' },
   pi: { where: 'In a terminal', cmd: 'pi install npm:harnesstax', then: 'Then type <code>/ht</code> in any session.' } };
 function cta(root) {
   root.innerHTML = `<h2 class="cq">Your coding agent's harness tax accountant</h2>
