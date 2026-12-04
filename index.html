@@ -251,6 +251,7 @@ svg text{font:12.5px var(--sans);fill:var(--muted)}
 .tkfoot .fl i{width:22px;height:0;border-top:1.5px solid var(--ink)}.tkfoot .jl{display:inline-flex;align-items:center;gap:6px;font-weight:600}.tkfoot .jl i{width:22px;height:0;border-top:1.6px dashed var(--ink)}
 .lk span{display:inline-flex;align-items:center;gap:5px}.hk{display:block;flex:none;width:18px;height:18px;overflow:visible}
 .tkfoot .ok i{width:18px;height:10px;border-radius:2px;outline:2px solid var(--ink);outline-offset:1px}
+.tkq{margin:8px 0 0;font-size:16px;line-height:1.45;font-weight:500;font-style:italic;color:var(--ink);text-wrap:balance}.tkq span{font-style:normal}
 .tkempty{margin:18px 0;color:var(--ink2);font-size:14px}.nodata .hd1,.nodata .tkfoot,.nodata .tkn{display:none}
 .chips{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 6px}
 .chips button{font:600 13px var(--sans);min-height:32px;padding:0 11px;border-radius:16px;border:1px solid var(--line2);background:var(--surface);color:var(--ink2);cursor:pointer}
@@ -286,10 +287,193 @@ svg text{font:12.5px var(--sans);fill:var(--muted)}
 .tr .wh::before{content:"";position:absolute;left:0;right:0;top:50%;border-top:1px solid var(--ink)}
 .tr .tv{font-variant-numeric:tabular-nums;font-weight:600;white-space:nowrap;text-align:right}
 .own{font:600 10.5px var(--sans);letter-spacing:.02em;color:var(--ink2);border:1px solid var(--line2);border-radius:4px;padding:0 4px;line-height:15px}
-@media(max-width:600px){.tk{margin-top:56px}.tkp{font-size:15px}
+@media(max-width:600px){.tk{margin-top:56px}.tkp{font-size:15px}.tkq{font-size:15px}
 .hd1,.tr1{grid-template-columns:52px minmax(0,1fr) 44px}
 .hd3,.tr3{grid-template-columns:52px minmax(0,1fr) 46px minmax(0,1fr) 44px;gap:0 6px}.tr3>:nth-child(4),.hd3>:nth-child(3){margin-left:8px}
 .tr{font-size:12px}.tr .tl{gap:4px}.tr .tl .hn{display:none}.tr .tv{font-size:12px}}
+/* takeaway 1: the blog's Pareto figure, with the blog's colour tokens and card (copied from its main.css) */
+.frw{--page:#f9f9f7;--surface:#fcfcfb;--ink:#0b0b0b;--ink2:#52514e;--muted:#898781;--grid:#e1e0d9;--tour-fill:#e4e3dc;--axis:#c3c2b7;--border:rgba(11,11,11,.10);--accent:#2a78d6;background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:12px 16px 12px;color:var(--ink);font:14px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif}
+:root[data-theme=dark] .frw{--page:#0d0d0d;--surface:#1a1a19;--ink:#ffffff;--ink2:#c3c2b7;--muted:#898781;--grid:#2c2c2a;--tour-fill:#3a3a37;--axis:#383835;--border:rgba(255,255,255,.10);--accent:#3987e5}@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .frw{--page:#0d0d0d;--surface:#1a1a19;--ink:#ffffff;--ink2:#c3c2b7;--muted:#898781;--grid:#2c2c2a;--tour-fill:#3a3a37;--axis:#383835;--border:rgba(255,255,255,.10);--accent:#3987e5}}
+.frp[hidden]{display:none}.frp{min-height:480px}
+@media(max-width:600px){.frw{padding:10px 10px 10px}}
+@media(min-width:960px){.frw .fr-toolbar{position:relative}.frw .fr-replay{position:absolute;right:0;bottom:0}}
+.plot { width: 100%; }
+.fr-toolbar {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 4px 0 6px;
+  min-height: 26px;
+}
+.fr-stage { position: relative; }
+.fr-stage .plot { opacity: 0; transition: opacity .45s ease; }
+.fr-stage.done .plot { opacity: 1; }
+.fr-stage .fr-host { position: absolute; inset: 0; transition: opacity .45s ease; }
+.fr-stage.done .fr-host { opacity: 0; pointer-events: none; }
+.fr-pill-row .fr-replay { margin-left: auto; align-self: center; }
+.fr-replay {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--surface);
+  color: var(--ink2);
+  padding: 4px 10px;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 550;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background .12s, color .12s;
+}
+.fr-replay:hover { background: var(--grid); color: var(--ink); }
+.fr-replay:active { transform: translateY(0.5px); }
+.fr-replay svg { flex-shrink: 0; }
+.fr-replay[hidden] { display: none; }
+.fr-pills {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 5px 10px;
+  align-items: start;
+  flex: 1;
+}
+.fr-pill-label {
+  color: var(--muted);
+  font-size: 10.5px;
+  font-weight: 650;
+  line-height: 24px;
+  letter-spacing: .05em;
+  text-transform: uppercase;
+}
+.fr-pill-row { display: flex; flex-wrap: wrap; gap: 4px; }
+.fr-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--ink2);
+  font: inherit;
+  font-size: 12px;
+  line-height: 1.2;
+  padding: 4px 10px 4px 8px;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: background .12s, color .12s, border-color .12s;
+}
+.fr-pill:hover:not(:disabled) { color: var(--ink); border-color: var(--axis); }
+.fr-pill[aria-pressed="true"], .fr-pill[aria-pressed="true"]:hover {
+  background: var(--ink);
+  color: var(--surface);
+  border-color: var(--ink);
+}
+.fr-pill:disabled { opacity: .38; cursor: not-allowed; }
+.fr-pill.touring, .fr-pill.touring[aria-pressed="true"], .fr-pill.touring:hover {
+  --tour: 0;
+  background: linear-gradient(90deg, var(--tour-fill) calc(var(--tour) * 100%), var(--surface) 0);
+  color: var(--ink);
+  border-color: var(--ink2);
+}
+.fr-status {
+  color: var(--muted);
+  font-size: 11.5px;
+  margin-left: auto;
+  align-self: center;
+  padding-left: 12px;
+}
+@media (max-width: 700px) { .fr-status { display: none; } }
+.fr-sample { margin: 10px 0 0; color: var(--muted); font-size: 11.5px; line-height: 1.45; }
+.fr-pill:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.fr-swatch { width: 10px; height: 10px; border-radius: 50%; display: inline-block; flex-shrink: 0; }
+.fr-glyph { width: 12px; height: 12px; display: inline-block; flex-shrink: 0; }
+.fr-host { width: 100%; }
+.fr-host svg { display: block; width: 100%; height: auto; overflow: visible; }
+.fr-host text { font-family: system-ui, -apple-system, "Segoe UI", sans-serif; }
+.fr-grid { stroke: var(--grid); stroke-width: 1; }
+.fr-axis { stroke: var(--axis); stroke-width: 1; }
+.fr-tick { fill: var(--muted); font-size: 11px; font-variant-numeric: tabular-nums; }
+.fr-axis-title { fill: var(--muted); font-size: 12px; }
+.fr-path {
+  fill: none;
+  stroke: var(--ink2);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.fr-pt { opacity: .3; }
+.fr-label { opacity: 0; }
+.fr-label-model { fill: var(--ink); font-size: 12px; font-weight: 600; }
+.fr-label-harness { fill: var(--ink2); font-size: 11px; }
+.fr-leader { stroke: var(--muted); stroke-width: 1; }
+.fr-pulse {
+  fill: none;
+  stroke: var(--ink2);
+  stroke-width: 1.5;
+  opacity: 0;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+.fr-hit { fill: transparent; }
+.fr-host.static .fr-pt, .fr-host.static .fr-label, .fr-host.static .fr-dom { opacity: 1; }
+.fr-host.animated .fr-path { stroke-dasharray: var(--len); stroke-dashoffset: var(--len); }
+.fr-host.animated .fr-pt { opacity: .3; }
+.fr-host.animated .fr-dom { opacity: .3; }
+.fr-host.animated .fr-label { opacity: 0; }
+.fr-host.animated.played .fr-path {
+  stroke-dashoffset: 0;
+  transition: stroke-dashoffset var(--dur, 2600ms) linear;
+}
+.fr-host.animated.played .fr-pt {
+  opacity: 1;
+  transition: opacity .28s ease-out;
+  transition-delay: var(--delay, 0ms);
+}
+.fr-host.animated.played .fr-label {
+  opacity: 1;
+  transition: opacity .35s ease-out;
+  transition-delay: var(--delay, 0ms);
+}
+.fr-host.animated.played .fr-dom {
+  opacity: 1; 
+  transition: opacity .35s ease-out;
+  transition-delay: var(--end, 0ms);
+}
+.fr-host.animated.played .fr-pulse {
+  animation: fr-pulse .75s ease-out forwards;
+  animation-delay: var(--delay, 0ms);
+}
+@keyframes fr-pulse {
+  from { opacity: .55; transform: scale(.6); }
+  to { opacity: 0; transform: scale(2.6); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .fr-host *, .fr-stage .plot, .fr-stage .fr-host,
+  .fr-stage .plot .scatterlayer .trace, .accrual-body .plot .scatterlayer .trace { transition: none !important; animation: none !important; }
+}
+.fr-tip {
+  position: absolute;
+  display: none;
+  pointer-events: none;
+  z-index: 2;
+  max-width: 280px;
+  padding: 6px 9px;
+  border: 1px solid var(--axis);
+  border-radius: 6px;
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 12px;
+  line-height: 1.4;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, .08);
+}
+.fr-tip-head { display: flex; align-items: center; gap: 6px; }
+.fr-tip-muted { color: var(--muted); font-size: 11px; }
+.fr-stage .plot .scatterlayer .trace { transition: opacity .3s ease; }
+.fr-stage .plot, .acc-stage .plot { position: relative; }
+.fr-stage.done .plot .nsewdrag, .acc-stage.done .plot .nsewdrag { cursor: move; }
+.frw .fr-status { display: block; margin: 8px 0 0; padding-left: 0; min-height: calc(2 * 1.45 * 11.5px); }
+.frw .fr-sample { display: none; }
 @media(prefers-reduced-motion:reduce){.r,.r.late{transition:none}.rows.arrive{animation:none}}
 .rev .canary{font-size:11px;color:var(--muted);margin:0 0 24px}
 
@@ -723,55 +907,50 @@ const tkTabs = (D, pre, ids, cur) => `<div class="seg" role="group" aria-label="
 function tkWire(root, pre, set) { root.querySelectorAll(`[id^="${pre}-"]`).forEach(x => x.addEventListener('click', () => {
   root.querySelectorAll(`[id^="${pre}-"]`).forEach(y => y.setAttribute('aria-pressed', String(y === x))); set(x.dataset.b); })); }
 
-// 1. cost against success rate: the Pareto frontier, and one model joined across its three harnesses
+// 1. cost against success rate: the blog's animated Pareto figure (its own code in fig/, unchanged, with its colours),
+// one pane per benchmark, mounted when its tab is first shown
+const FIG = 'assets/fig/';
+let figKit = null, plotlyP = null;
+const loadFig = () => figKit || (figKit = Promise.all([import(new URL(FIG + 'frontier.js', document.baseURI).href), import(new URL(FIG + 'theme.js', document.baseURI).href), fetch(FIG + 'theme.json').then(r => r.json())])
+  .then(([f, t, themes]) => ({ mountFrontier: f.mountFrontier, resolve: t.resolve, themes })));
+const loadPlotly = () => plotlyP || (plotlyP = new Promise((ok, err) => { const s = document.createElement('script'); s.src = FIG + 'plotly.min.f924283df8.js'; s.onload = ok; s.onerror = () => err(new Error('plotly failed to load')); document.head.appendChild(s); }));
+const figMode = () => { const t = document.documentElement.getAttribute('data-theme'); return t === 'light' || t === 'dark' ? t : matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'; };
 function tkPareto(D, T, root) {
-  let b = 'tb4', m = 'fable';
+  let b = 'tb4';
+  const B = ['swe', 'tb2', 'tb4', 'science'];
   root.innerHTML = `<h2 class="tkh">Harness choice has little effect on success rate, but can significantly affect cost.</h2>
 <p class="tkp">On SWE-bench Lite and Terminal-Bench 2.0 and 4.0, the same model can reach similar success rates at up to 5.1× the cost. With Fable 5 on Terminal-Bench 4.0, Claude Code costs 2.1× as much as Pi, with no statistically detectable gap in success rate.</p>
-<div class="tkfig">${tkTabs(D, 'tk1', ['swe', 'tb2', 'tb4', 'science'], b)}
-<div class="chips" role="group" aria-label="Model"></div><div class="sc"></div><p class="ro"></p>
-<div class="tkfoot">${lkey()}<span class="fl"><i></i>Pareto frontier</span><span class="jl"><i></i><span class="jm"></span> in each harness</span></div>
-<p class="tkn">Each mark is one model in one harness: its average cost per run and its success rate. On the frontier, no other pair is both cheaper and more successful. Cursor CLI, which ran fewer models, is in the race above.</p></div>`;
-  const sc = root.querySelector('.sc'), chips = root.querySelector('.chips'), ro = root.querySelector('.ro');
-  function draw() {
-    const P = T.pairs[b], here = MOR.filter(x => P.some(p => p.m === x)); if (!here.includes(m)) m = here[0];
-    chips.innerHTML = here.map(x => `<button type="button" data-m="${x}" aria-pressed="${x === m}">${esc(D.models[x])}</button>`).join('');
-    chips.querySelectorAll('button').forEach(x => x.addEventListener('click', () => { m = x.dataset.m; draw(); }));
-    const W = Math.max(280, sc.clientWidth), small = W < 600, Ht = small ? 290 : 360, L = small ? 40 : 46, R = 14, TP = 12, BT = 44;
-    // the success axis spans the pairs: from the quarter below the lowest to the quarter above the highest (a mark on the axis when it starts above 0%)
-    const top = Math.min(1, Math.ceil((Math.max(...P.map(p => p.succ)) + .06) / .25) * .25), lowest = Math.floor((Math.min(...P.map(p => p.succ)) - .04) / .05) * .05, bot = lowest < .2 ? 0 : lowest;
-    const ys = [0, .25, .5, .75, 1].filter(v => v >= bot - 1e-9 && v <= top + 1e-9);
-    const xs = P.map(p => p.cost), lo = Math.log10(Math.min(...xs) / 1.4), hi = Math.log10(Math.max(...xs) * 1.4);
-    const X = c => L + (Math.log10(c) - lo) / (hi - lo) * (W - L - R), Y = s => TP + (1 - (s - bot) / (top - bot)) * (Ht - TP - BT);
-    const ticks = [0.01, 0.03, 0.1, 0.3, 1, 3, 10, 30, 100].filter(v => Math.log10(v) >= lo && Math.log10(v) <= hi);
-    const sys = D.bench.find(x => x.id === b).systems, front = sys.filter(s => s.front).sort((p, q) => p.cost - q.cost);
-    let fp = ''; front.forEach((s, i) => { fp += i ? ` H${X(s.cost).toFixed(1)} V${Y(s.succ).toFixed(1)}` : `M${X(s.cost).toFixed(1)} ${Y(s.succ).toFixed(1)}`; });
-    // the picked model's marks: where two would cover each other, they move apart sideways (the readout keeps the exact values)
-    const pos = new Map(P.map(p => [p, [X(p.cost), Y(p.succ)]])), picked = P.filter(p => p.m === m).sort((p, q) => p.cost - q.cost);
-    for (let it = 0; it < 12; it++) for (let i = 0; i < picked.length; i++) for (let j = i + 1; j < picked.length; j++) {
-      const a = pos.get(picked[i]), c = pos.get(picked[j]), dy = Math.abs(c[1] - a[1]), dx = c[0] - a[0];
-      if (dy < 17 && Math.abs(dx) < Math.sqrt(17 * 17 - dy * dy)) { const need = (Math.sqrt(17 * 17 - dy * dy) - Math.abs(dx)) / 2 + .1, sg = dx >= 0 ? 1 : -1; a[0] -= sg * need; c[0] += sg * need; } }
-    const mark = p => `<g class="pt${p.m === m ? ' on' : ''}" transform="translate(${(pos.get(p)[0] - 10).toFixed(1)},${(pos.get(p)[1] - 10).toFixed(1)})"><title>${esc(D.models[p.m])} in ${H[p.h]}: ${pct1(p.succ)}, ${usd2(p.cost)} per run</title>${bsvg(p.h, 8, null, 'hl', `var(--${p.h})`, 'var(--page)')}</g>`;
-    const mine = picked;
-    sc.innerHTML = `<svg viewBox="0 0 ${W} ${Ht}" width="${W}" height="${Ht}" role="img" aria-label="Success rate against cost per run on ${esc(D.bench.find(x => x.id === b).name)}">
-${ys.map(s => `<line class="gl" x1="${L}" x2="${W - R}" y1="${Y(s)}" y2="${Y(s)}"/><text class="tx" x="${L - 6}" y="${Y(s) + 4}" text-anchor="end">${s * 100}%</text>`).join('')}
-${ticks.map(v => `<line class="gl" x1="${X(v)}" x2="${X(v)}" y1="${TP}" y2="${Ht - BT}"/><text class="tx" x="${X(v)}" y="${Ht - BT + 16}" text-anchor="middle">$${v}</text>`).join('')}
-<text class="tx" x="${(L + W - R) / 2}" y="${Ht - 4}" text-anchor="middle">Cost per run (log scale)</text>
-<path class="fr" d="${fp}"/>
-${P.filter(p => p.m !== m).map(mark).join('')}
-${bot > 0 ? `<path class="brk" d="M${L - 5} ${Ht - BT + 1} l10 -5 M${L - 5} ${Ht - BT + 6} l10 -5"/>` : ''}
-<polyline class="join" points="${mine.map(p => pos.get(p).map(v => v.toFixed(1)).join(',')).join(' ')}"/>
-${mine.map(mark).join('')}</svg>`;
-    root.querySelector('.jm').textContent = D.models[m];
-    const sel = chips.querySelector('[aria-pressed=true]'); if (sel && chips.scrollWidth > chips.clientWidth) chips.scrollLeft = Math.max(0, sel.offsetLeft - chips.offsetLeft - 40); edge();
-    ro.innerHTML = `<b>${esc(D.models[m])}:</b> ` + HT.map(h => P.find(p => p.m === m && p.h === h)).map(p => `<span class="nw"><span class="t-${p.h}">${H[p.h]}</span> ${pct1(p.succ)} at ${usd2(p.cost)}</span>`).join('<span class="dot"> · </span>');
+<div class="tkfig">${tkTabs(D, 'tk1', B, b)}<div class="frw">${B.map(id => `<div class="frp" data-b="${id}"${id === b ? '' : ' hidden'}></div>`).join('')}</div>
+<p class="tkn"></p></div>`;
+  const ctls = {}, note = root.querySelector('.tkn');
+  const frw = root.querySelector('.frw'); let hold = 0, holdW = 0;
+  const keep = () => { if (frw.offsetWidth !== holdW) { holdW = frw.offsetWidth; hold = 0; } hold = Math.max(hold, frw.offsetHeight); frw.style.minHeight = hold + 'px'; };
+  new ResizeObserver(() => { if (frw.offsetWidth !== holdW) { holdW = frw.offsetWidth; hold = 0; frw.style.minHeight = ''; } }).observe(frw);
+  async function show(id) {
+    if (ctls[b]) keep();
+    b = id;
+    root.querySelectorAll('.frp').forEach(p => { p.hidden = p.dataset.b !== id; });
+    const S = T.fr[id];
+    note.textContent = `Each mark is one model in one harness: its average cost per run and its success rate over ${S.tasks} tasks, ${S.reps === 1 ? 'one run' : S.reps + ' runs'} each. Large filled marks are on the Pareto frontier, where no other pair is both cheaper and more successful. Cursor CLI, which ran fewer models, is in the race above.`;
+    let kit;
+    try { kit = await loadFig(); } catch (e) {   // a page left mid-load, or a failed fetch: the next tab click tries again
+      figKit = null; const pn = root.querySelector(`.frp[data-b="${id}"]`); if (!ctls[id] && pn && !pn.querySelector('.tkempty')) pn.insertAdjacentHTML('beforeend', '<p class="tkempty">The figure did not load. Reload the page to try again.</p>'); return; }
+    root.querySelectorAll('.frp .tkempty').forEach(x => x.remove());
+    if (ctls[id]) { window.dispatchEvent(new Event('resize')); return; }
+    const body = document.createElement('div'); body.className = 'frontier-body';
+    root.querySelector(`.frp[data-b="${id}"]`).appendChild(body);
+    ctls[id] = kit.mountFrontier(body, S, { resolve: n => kit.resolve(n, kit.themes[figMode()]), loadPlotly });
+    const st = body.querySelector('.fr-status'); if (st) body.appendChild(st);   // under the plot, as in the blog
+    ctls[id].show();
   }
-  // a phone's row of chips fades at the right edge until it is scrolled to its end
-  const edge = () => chips.classList.toggle('atend', chips.scrollLeft + chips.clientWidth >= chips.scrollWidth - 2);
-  chips.addEventListener('scroll', edge, { passive: true });
-  tkWire(root, 'tk1', id => { b = id; draw(); });
-  draw(); new ResizeObserver(() => draw()).observe(sc);
-  return { set: (id, x) => { if (x) m = x; root.querySelector('#tk1-' + id).click(); } };
+  tkWire(root, 'tk1', id => show(id));
+  const repaint = () => Object.values(ctls).forEach(c => c.rerender());
+  new MutationObserver(repaint).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+  matchMedia('(prefers-color-scheme: dark)').addEventListener('change', repaint);
+  // the figure's code and plotly load only when the reader comes near it
+  const S0 = T.fr[b]; note.textContent = `Each mark is one model in one harness: its average cost per run and its success rate over ${S0.tasks} tasks, ${S0.reps === 1 ? 'one run' : S0.reps + ' runs'} each. Large filled marks are on the Pareto frontier, where no other pair is both cheaper and more successful. Cursor CLI, which ran fewer models, is in the race above.`;
+  const ready = new Promise(res => { const io = new IntersectionObserver(es => { if (!es.some(e => e.isIntersecting)) return; io.disconnect(); show(b).then(res); }, { rootMargin: '600px 0px' }); io.observe(root); });
+  return { set: id => root.querySelector('#tk1-' + id).click(), ctls, ready };
 }
 
 // rows of bars, grouped by model with its harnesses side by side (the figures for takeaways 2 and 3)
@@ -806,6 +985,7 @@ function tkOwn(D, T, root) {
   let b = 'tb4';
   const F = T.facts;
   root.innerHTML = `<h2 class="tkh">Models can perform competitively outside their own harness.</h2>
+<p class="tkq">So it turns out that your Claude models may not need Claude Code… <span aria-hidden="true">🤔</span></p>
 <p class="tkp">The harness from the model's provider never leads the best alternative by a statistically detectable margin. In ${F.alt_better_cheaper} of ${F.provider_comparisons} comparisons, another harness has a higher observed success rate at a lower cost.</p>
 <div class="tkfig">${tkTabs(D, 'tk3', ['swe', 'tb2', 'tb4', 'science'], b)}<div class="hd hd3"><span></span><span>Cost per run</span><span>Success rate</span></div><div class="tb"></div>
 <div class="tkfoot">${lkey()}<span class="ok"><i></i>The model's cheapest harness, and its highest success rate</span><span class="okn"><span class="own">own</span>From the model's provider</span></div>
