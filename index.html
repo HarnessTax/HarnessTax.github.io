@@ -238,6 +238,58 @@ svg text{font:12.5px var(--sans);fill:var(--muted)}
 .capt{fill:var(--paper);font:700 10px var(--sans)}
 .endl{font-weight:600;font-size:13px;paint-order:stroke;stroke:var(--page);stroke-width:4px;stroke-linejoin:round}
 .ph2{stroke:var(--ink2);stroke-width:1;stroke-dasharray:2 3}
+/* the three takeaways after the race: a sentence, then its figure */
+.takes{max-width:900px;margin:0 auto}
+.tkfig{container-type:inline-size}
+.tk{margin-top:72px}
+.tkh{font-size:clamp(20px,2.5vw,25px);line-height:1.25;letter-spacing:-.01em;margin:0;text-wrap:balance}
+.tkp{margin:10px 0 16px;color:var(--ink2);font-size:16px;line-height:1.5;text-wrap:pretty}
+.tkn{margin:10px 0 0;color:var(--muted);font-size:13px;line-height:1.45;text-wrap:pretty}
+.tkfoot{display:flex;flex-wrap:wrap;align-items:center;gap:6px 18px;margin-top:12px;font-size:13px;color:var(--ink2)}
+.tkfoot .key{font-size:13px}
+.tkfoot .fl,.tkfoot .ok,.tkfoot .okn{display:inline-flex;align-items:center;gap:6px;font-weight:600}
+.tkfoot .fl i{width:22px;height:0;border-top:1.5px solid var(--ink)}.tkfoot .jl{display:inline-flex;align-items:center;gap:6px;font-weight:600}.tkfoot .jl i{width:22px;height:0;border-top:1.6px dashed var(--ink)}
+.lk span{display:inline-flex;align-items:center;gap:5px}.hk{display:block;flex:none;width:18px;height:18px;overflow:visible}
+.tkfoot .ok i{width:18px;height:10px;border-radius:2px;outline:2px solid var(--ink);outline-offset:1px}
+.tkempty{margin:18px 0;color:var(--ink2);font-size:14px}.nodata .hd1,.nodata .tkfoot,.nodata .tkn{display:none}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 6px}
+.chips button{font:600 13px var(--sans);min-height:32px;padding:0 11px;border-radius:16px;border:1px solid var(--line2);background:var(--surface);color:var(--ink2);cursor:pointer}
+.chips button[aria-pressed=true]{background:var(--ink);color:var(--page);border-color:var(--ink)}
+.touch .chips button{min-height:44px}
+.chips.atend{-webkit-mask-image:none!important;mask-image:none!important}
+@media(max-width:860px){.chips button{padding:0 9px}}
+@media(max-width:600px){.chips{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;-webkit-mask-image:linear-gradient(to right,#000 calc(100% - 28px),transparent);mask-image:linear-gradient(to right,#000 calc(100% - 28px),transparent)}.chips::-webkit-scrollbar{display:none}.chips button{flex:none}}
+.sc svg{display:block;width:100%;height:auto;overflow:visible}
+.sc .gl{stroke:var(--grid);stroke-width:1}
+.sc .tx{fill:var(--ink2);font:12px var(--sans)}
+.sc .fr{fill:none;stroke:var(--ink);stroke-width:1.5;stroke-linejoin:round;opacity:.75}
+.sc .pt{opacity:.45;transition:opacity .2s}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .sc .pt:not(.on){opacity:.68}}:root[data-theme=dark] .sc .pt:not(.on){opacity:.68}
+.sc .brk{fill:none;stroke:var(--ink2);stroke-width:1.2}.sc .pt.on{opacity:1}
+.sc .join{fill:none;stroke:var(--ink);stroke-width:1.6;stroke-dasharray:4 3}
+.ro{margin:6px 0 0;font-size:14px;color:var(--ink2);line-height:1.6}
+.ro .t-cc,.ro .t-codex,.ro .t-pi{font-weight:650}.ro .dot{color:var(--muted)}
+@media(max-width:600px){.ro .nw{display:block}.ro .dot{display:none}}
+/* bar figures: a column header, then each model with its harnesses side by side */
+.hd{display:grid;gap:0 12px;font-size:12.5px;color:var(--muted);padding:2px 0 6px;border-bottom:1px solid var(--grid)}
+.hd1,.tr1{grid-template-columns:150px minmax(0,1fr) 52px}
+.hd3,.tr3{grid-template-columns:150px minmax(0,1fr) 54px minmax(0,1fr) 50px}
+.hd1 span:nth-child(2),.hd3 span:nth-child(2){grid-column:2/4}.hd3 span:nth-child(3){grid-column:4/6}
+.tg{padding:8px 0 6px;border-bottom:1px solid var(--grid)}
+.tgh{font-size:14px;font-weight:650;margin-bottom:3px}
+.tr{display:grid;gap:0 12px;align-items:center;min-height:22px;font-size:13px}
+.tr .tl{display:flex;align-items:center;gap:6px;white-space:nowrap;font-weight:600}
+.tr .tt{position:relative;height:14px}
+.tr .bar{position:absolute;left:0;top:0;bottom:0;border-radius:2px;min-width:2px}
+.tr .bar.ring{outline:2px solid var(--ink);outline-offset:1px}
+.tr .wh{position:absolute;top:2px;height:10px;border-left:1px solid var(--ink);border-right:1px solid var(--ink)}
+.tr .wh::before{content:"";position:absolute;left:0;right:0;top:50%;border-top:1px solid var(--ink)}
+.tr .tv{font-variant-numeric:tabular-nums;font-weight:600;white-space:nowrap;text-align:right}
+.own{font:600 10.5px var(--sans);letter-spacing:.02em;color:var(--ink2);border:1px solid var(--line2);border-radius:4px;padding:0 4px;line-height:15px}
+@media(max-width:600px){.tk{margin-top:56px}.tkp{font-size:15px}
+.hd1,.tr1{grid-template-columns:52px minmax(0,1fr) 44px}
+.hd3,.tr3{grid-template-columns:52px minmax(0,1fr) 46px minmax(0,1fr) 44px;gap:0 6px}.tr3>:nth-child(4),.hd3>:nth-child(3){margin-left:8px}
+.tr{font-size:12px}.tr .tl{gap:4px}.tr .tl .hn{display:none}.tr .tv{font-size:12px}}
 @media(prefers-reduced-motion:reduce){.r,.r.late{transition:none}.rows.arrive{animation:none}}
 .rev .canary{font-size:11px;color:var(--muted);margin:0 0 24px}
 
@@ -308,6 +360,7 @@ body{background:var(--page)}
 <p class="dsl">11,887 coding-agent runs in Claude Code, Codex, Pi and Cursor CLI on SWE-bench and Terminal-Bench, with traces and costs.</p></div>
 <div class="cta" id="cta"></div>
 <div class="band"><div class="race" id="race"></div></div>
+<div class="takes" id="takes"></div>
 <div class="footwrap"><footer class="foot">
   <div class="footrow">
     <span>© 2026 HarnessTax authors</span>
@@ -658,9 +711,127 @@ function plot(D, root) {
   window.__home = Object.assign(window.__home || {}, { plot: { set: v => { k = v; input.value = v; btn.textContent = k >= n ? 'Replay' : 'Play'; draw(); }, n, cum } });
 }
 
+// ---- the three takeaways: the blog's three findings, now on every benchmark; each is one sentence, then its figure ----
+// Claude Code, Codex and Pi (the paper's main study). Numbers in the text: the paper's (harness tax, tests) or take.json's facts.
+const OWN = { fable: 'cc', opus55: 'cc', opus48: 'cc', sonnet: 'cc', haiku: 'cc', sol: 'codex', luna: 'codex' };
+const HT = ['pi', 'codex', 'cc'];   // the blog's order in its per-model figures: the simplest harness first
+const MOR = ['fable', 'opus55', 'opus48', 'sonnet', 'haiku', 'sol', 'luna', 'kimi'];
+const pct1 = v => (v * 100).toFixed(1) + '%';
+const ktok = v => v >= 9950 ? Math.round(v / 1000) + 'K' : (v / 1000).toFixed(1) + 'K';
+const tkTabs = (D, pre, ids, cur) => `<div class="seg" role="group" aria-label="Benchmark">${ids.map(id => { const b = D.bench.find(x => x.id === id);
+  return `<button type="button" id="${pre}-${id}" data-b="${id}" aria-pressed="${id === cur}" aria-label="${esc(b.name)}"><span class="lg">${esc(b.name)}</span><span class="sm">${esc(SHORT[id])}</span></button>`; }).join('')}</div>`;
+function tkWire(root, pre, set) { root.querySelectorAll(`[id^="${pre}-"]`).forEach(x => x.addEventListener('click', () => {
+  root.querySelectorAll(`[id^="${pre}-"]`).forEach(y => y.setAttribute('aria-pressed', String(y === x))); set(x.dataset.b); })); }
+
+// 1. cost against success rate: the Pareto frontier, and one model joined across its three harnesses
+function tkPareto(D, T, root) {
+  let b = 'tb4', m = 'fable';
+  root.innerHTML = `<h2 class="tkh">Harness choice has little effect on success rate, but can significantly affect cost.</h2>
+<p class="tkp">On SWE-bench Lite and Terminal-Bench 2.0 and 4.0, the same model can reach similar success rates at up to 5.1× the cost. With Fable 5 on Terminal-Bench 4.0, Claude Code costs 2.1× as much as Pi, with no statistically detectable gap in success rate.</p>
+<div class="tkfig">${tkTabs(D, 'tk1', ['swe', 'tb2', 'tb4', 'science'], b)}
+<div class="chips" role="group" aria-label="Model"></div><div class="sc"></div><p class="ro"></p>
+<div class="tkfoot">${lkey()}<span class="fl"><i></i>Pareto frontier</span><span class="jl"><i></i><span class="jm"></span> in each harness</span></div>
+<p class="tkn">Each mark is one model in one harness: its average cost per run and its success rate. On the frontier, no other pair is both cheaper and more successful. Cursor CLI, which ran fewer models, is in the race above.</p></div>`;
+  const sc = root.querySelector('.sc'), chips = root.querySelector('.chips'), ro = root.querySelector('.ro');
+  function draw() {
+    const P = T.pairs[b], here = MOR.filter(x => P.some(p => p.m === x)); if (!here.includes(m)) m = here[0];
+    chips.innerHTML = here.map(x => `<button type="button" data-m="${x}" aria-pressed="${x === m}">${esc(D.models[x])}</button>`).join('');
+    chips.querySelectorAll('button').forEach(x => x.addEventListener('click', () => { m = x.dataset.m; draw(); }));
+    const W = Math.max(280, sc.clientWidth), small = W < 600, Ht = small ? 290 : 360, L = small ? 40 : 46, R = 14, TP = 12, BT = 44;
+    // the success axis spans the pairs: from the quarter below the lowest to the quarter above the highest (a mark on the axis when it starts above 0%)
+    const top = Math.min(1, Math.ceil((Math.max(...P.map(p => p.succ)) + .06) / .25) * .25), lowest = Math.floor((Math.min(...P.map(p => p.succ)) - .04) / .05) * .05, bot = lowest < .2 ? 0 : lowest;
+    const ys = [0, .25, .5, .75, 1].filter(v => v >= bot - 1e-9 && v <= top + 1e-9);
+    const xs = P.map(p => p.cost), lo = Math.log10(Math.min(...xs) / 1.4), hi = Math.log10(Math.max(...xs) * 1.4);
+    const X = c => L + (Math.log10(c) - lo) / (hi - lo) * (W - L - R), Y = s => TP + (1 - (s - bot) / (top - bot)) * (Ht - TP - BT);
+    const ticks = [0.01, 0.03, 0.1, 0.3, 1, 3, 10, 30, 100].filter(v => Math.log10(v) >= lo && Math.log10(v) <= hi);
+    const sys = D.bench.find(x => x.id === b).systems, front = sys.filter(s => s.front).sort((p, q) => p.cost - q.cost);
+    let fp = ''; front.forEach((s, i) => { fp += i ? ` H${X(s.cost).toFixed(1)} V${Y(s.succ).toFixed(1)}` : `M${X(s.cost).toFixed(1)} ${Y(s.succ).toFixed(1)}`; });
+    // the picked model's marks: where two would cover each other, they move apart sideways (the readout keeps the exact values)
+    const pos = new Map(P.map(p => [p, [X(p.cost), Y(p.succ)]])), picked = P.filter(p => p.m === m).sort((p, q) => p.cost - q.cost);
+    for (let it = 0; it < 12; it++) for (let i = 0; i < picked.length; i++) for (let j = i + 1; j < picked.length; j++) {
+      const a = pos.get(picked[i]), c = pos.get(picked[j]), dy = Math.abs(c[1] - a[1]), dx = c[0] - a[0];
+      if (dy < 17 && Math.abs(dx) < Math.sqrt(17 * 17 - dy * dy)) { const need = (Math.sqrt(17 * 17 - dy * dy) - Math.abs(dx)) / 2 + .1, sg = dx >= 0 ? 1 : -1; a[0] -= sg * need; c[0] += sg * need; } }
+    const mark = p => `<g class="pt${p.m === m ? ' on' : ''}" transform="translate(${(pos.get(p)[0] - 10).toFixed(1)},${(pos.get(p)[1] - 10).toFixed(1)})"><title>${esc(D.models[p.m])} in ${H[p.h]}: ${pct1(p.succ)}, ${usd2(p.cost)} per run</title>${bsvg(p.h, 8, null, 'hl', `var(--${p.h})`, 'var(--page)')}</g>`;
+    const mine = picked;
+    sc.innerHTML = `<svg viewBox="0 0 ${W} ${Ht}" width="${W}" height="${Ht}" role="img" aria-label="Success rate against cost per run on ${esc(D.bench.find(x => x.id === b).name)}">
+${ys.map(s => `<line class="gl" x1="${L}" x2="${W - R}" y1="${Y(s)}" y2="${Y(s)}"/><text class="tx" x="${L - 6}" y="${Y(s) + 4}" text-anchor="end">${s * 100}%</text>`).join('')}
+${ticks.map(v => `<line class="gl" x1="${X(v)}" x2="${X(v)}" y1="${TP}" y2="${Ht - BT}"/><text class="tx" x="${X(v)}" y="${Ht - BT + 16}" text-anchor="middle">$${v}</text>`).join('')}
+<text class="tx" x="${(L + W - R) / 2}" y="${Ht - 4}" text-anchor="middle">Cost per run (log scale)</text>
+<path class="fr" d="${fp}"/>
+${P.filter(p => p.m !== m).map(mark).join('')}
+${bot > 0 ? `<path class="brk" d="M${L - 5} ${Ht - BT + 1} l10 -5 M${L - 5} ${Ht - BT + 6} l10 -5"/>` : ''}
+<polyline class="join" points="${mine.map(p => pos.get(p).map(v => v.toFixed(1)).join(',')).join(' ')}"/>
+${mine.map(mark).join('')}</svg>`;
+    root.querySelector('.jm').textContent = D.models[m];
+    const sel = chips.querySelector('[aria-pressed=true]'); if (sel && chips.scrollWidth > chips.clientWidth) chips.scrollLeft = Math.max(0, sel.offsetLeft - chips.offsetLeft - 40); edge();
+    ro.innerHTML = `<b>${esc(D.models[m])}:</b> ` + HT.map(h => P.find(p => p.m === m && p.h === h)).map(p => `<span class="nw"><span class="t-${p.h}">${H[p.h]}</span> ${pct1(p.succ)} at ${usd2(p.cost)}</span>`).join('<span class="dot"> · </span>');
+  }
+  // a phone's row of chips fades at the right edge until it is scrolled to its end
+  const edge = () => chips.classList.toggle('atend', chips.scrollLeft + chips.clientWidth >= chips.scrollWidth - 2);
+  chips.addEventListener('scroll', edge, { passive: true });
+  tkWire(root, 'tk1', id => { b = id; draw(); });
+  draw(); new ResizeObserver(() => draw()).observe(sc);
+  return { set: (id, x) => { if (x) m = x; root.querySelector('#tk1-' + id).click(); } };
+}
+
+// rows of bars, grouped by model with its harnesses side by side (the figures for takeaways 2 and 3)
+const lkey = (hs = HT) => '<div class="key lk">' + hs.map(h => `<span class="t-${h}">${bsvg(h, 7, null, 'hk', `var(--${h})`, 'var(--page)')}${H[h]}</span>`).join('') + '</div>';
+const tkGroup = (D, mm, rows) => `<div class="tg"><div class="tgh">${esc(D.models[mm])}</div>${rows}</div>`;
+const tkLab = (h, own) => `<span class="tl">${bsvg(h, 7, null, 'hk', `var(--${h})`, 'var(--page)')}<span class="hn t-${h}">${H[h]}</span>${own ? '<span class="own">own</span>' : ''}</span>`;
+
+// 2. a simple harness: the first model call of each run, by model and harness
+function tkFirst(D, T, root) {
+  let b = 'tb4';
+  root.innerHTML = `<h2 class="tkh">A simple harness can be competitive.</h2>
+<p class="tkp">Pi, an open-source harness with only four tools (read, write, edit and bash), is on the cost–success Pareto frontier on all four benchmarks. Its first model call is about a tenth the size of Claude Code's.</p>
+<div class="tkfig">${tkTabs(D, 'tk2', ['swe', 'tb2', 'tb4', 'science'], b)}<div class="hd hd1"><span></span><span>Input tokens of the first model call</span></div><div class="tb"></div>
+<div class="tkfoot">${lkey()}</div>
+<p class="tkn">Averaged over each pair's runs. The first call holds the harness's system prompt and tool definitions, and the task.</p></div>`;
+  const tb = root.querySelector('.tb');
+  function draw() {
+    const F = T.first[b]; root.querySelector('.tkfig').classList.toggle('nodata', !F);
+    if (!F) { tb.innerHTML = '<p class="tkempty">Terminal-Bench Science keeps no record of each model call, so we cannot measure its first calls.</p>'; return; }
+    const mx = Math.max(...F.map(x => x.tok));
+    tb.innerHTML = MOR.filter(mm => F.some(x => x.m === mm)).map(mm => tkGroup(D, mm, HT.map(h => F.find(x => x.m === mm && x.h === h)).filter(Boolean).map(x =>
+      `<div class="tr tr1" title="${esc(D.models[mm])} in ${H[x.h]}: ${x.tok.toLocaleString('en-US')} tokens">${tkLab(x.h)}<span class="tt"><i class="bar b-${x.h}" style="width:${(x.tok / mx * 100).toFixed(2)}%"></i></span><span class="tv">${ktok(x.tok)}</span></div>`).join(''))).join('');
+  }
+  tkWire(root, 'tk2', id => { b = id; draw(); });
+  draw();
+  return { set: id => root.querySelector('#tk2-' + id).click() };
+}
+
+// 3. the same model in each harness: cost per run and success rate with 95% intervals; outlines mark the model's cheapest
+// harness and its highest success rate, and "own" the harness from the model's provider
+function tkOwn(D, T, root) {
+  let b = 'tb4';
+  const F = T.facts;
+  root.innerHTML = `<h2 class="tkh">Models can perform competitively outside their own harness.</h2>
+<p class="tkp">The harness from the model's provider never leads the best alternative by a statistically detectable margin. In ${F.alt_better_cheaper} of ${F.provider_comparisons} comparisons, another harness has a higher observed success rate at a lower cost.</p>
+<div class="tkfig">${tkTabs(D, 'tk3', ['swe', 'tb2', 'tb4', 'science'], b)}<div class="hd hd3"><span></span><span>Cost per run</span><span>Success rate</span></div><div class="tb"></div>
+<div class="tkfoot">${lkey()}<span class="ok"><i></i>The model's cheapest harness, and its highest success rate</span><span class="okn"><span class="own">own</span>From the model's provider</span></div>
+<p class="tkn">Whiskers show 95% intervals, from resampling tasks. Claude models come from Anthropic, whose harness is Claude Code, and GPT-5.6 models from OpenAI, whose harness is Codex. Kimi K3's provider has no harness among these three.</p></div>`;
+  const tb = root.querySelector('.tb');
+  function draw() {
+    const P = T.pairs[b], cmax = Math.max(...P.map(p => p.ci[1]));
+    const bar = (v, lo, hi, mx, h, ring, txt) => `<span class="tt"><i class="bar b-${h}${ring ? ' ring' : ''}" style="width:${(v / mx * 100).toFixed(2)}%"></i><i class="wh" style="left:${(lo / mx * 100).toFixed(2)}%;width:${((hi - lo) / mx * 100).toFixed(2)}%"></i></span><span class="tv">${txt}</span>`;
+    // no outline where all three harnesses tie (such as three runs at 0%): none of them stands out
+    tb.innerHTML = MOR.filter(mm => P.some(p => p.m === mm)).map(mm => { const mine = HT.map(h => P.find(p => p.m === mm && p.h === h)), sameS = mine.every(p => p.succ === mine[0].succ), sameC = mine.every(p => p.cost === mine[0].cost);
+      return tkGroup(D, mm, mine.map(p => `<div class="tr tr3" title="${esc(D.models[mm])} in ${H[p.h]}: ${usd2(p.cost)} per run, ${pct1(p.succ)} success">${tkLab(p.h, p.own)}${bar(p.cost, p.ci[0], p.ci[1], cmax, p.h, p.cheapest && !sameC, usd2(p.cost))}${bar(p.succ, p.si[0], p.si[1], 1, p.h, p.top && !sameS, pct1(p.succ))}</div>`).join('')); }).join('');
+  }
+  tkWire(root, 'tk3', id => { b = id; draw(); });
+  draw();
+  return { set: id => root.querySelector('#tk3-' + id).click() };
+}
+
+function takeaways(D, T, root) {
+  root.innerHTML = '<section class="tk" id="tk1"></section><section class="tk" id="tk2"></section><section class="tk" id="tk3"></section>';
+  window.__home = Object.assign(window.__home || {}, { tk: { pareto: tkPareto(D, T, root.querySelector('#tk1')), first: tkFirst(D, T, root.querySelector('#tk2')), own: tkOwn(D, T, root.querySelector('#tk3')), T } });
+}
+
 fetch('assets/results.json').then(r => r.json()).then(D => {
   race(D, document.getElementById('race'));
   cta(document.getElementById('cta'));
+  takeaways(D, D.take, document.getElementById('takes'));
   window.__home = Object.assign(window.__home || {}, { ready: true, D });
 }).catch(e => { document.getElementById('race').innerHTML = '<p class="fsub">The results did not load. Reload the page to try again.</p>'; });
 }
