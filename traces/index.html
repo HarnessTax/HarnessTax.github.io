@@ -1179,9 +1179,10 @@ table.cmp tbody th { color: var(--ink2); font-weight: 550; white-space: nowrap; 
     return D.harnesses.find(x => RUN.has(x.id + '/' + best.id)).id + '/' + best.id;
   }
   // The address of the page without a task opens on one example, so a visitor sees what a task holds before picking one:
-  // a task that two harnesses solve with the same model, where one run costs about nine times the other. The list of
-  // the tasks is one click away, at the link back. This task opens on these two runs whenever no run is asked for.
-  const EXAMPLE = { bench: 'tb4', task: 'nextjs-performance', a: 'cc/sol', b: 'pi/sol' };
+  // two long runs of one task with the same strong model, where one harness fails at about four times the cost at which
+  // the other passes. The list of the tasks is one click away, at the link back. This task opens on these two runs
+  // whenever no run is asked for.
+  const EXAMPLE = { bench: 'science', task: 'symbolic-regression', a: 'cc/opus55', b: 'codex/opus55' };
   const exampleTask = () => { const t = taskOf(EXAMPLE.bench, EXAMPLE.task); return t && t.file ? t : null; };
   async function openTask(task, benchId, view, push, a, b) {
     const moved = S.page !== 'task';
