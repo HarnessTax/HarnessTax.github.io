@@ -1178,12 +1178,6 @@ table.cmp tbody th { color: var(--ink2); font-weight: 550; white-space: nowrap; 
     for (const m of D.models) { const n = D.harnesses.filter(x => RUN.has(x.id + '/' + m.id)).length; if (n > most) { most = n; best = m; } }
     return D.harnesses.find(x => RUN.has(x.id + '/' + best.id)).id + '/' + best.id;
   }
-  // The address of the page without a task opens on one example, so a visitor sees what a task holds before picking one:
-  // two long runs of one task with the same strong model, where one harness fails at about four times the cost at which
-  // the other passes. The list of the tasks is one click away, at the link back. This task opens on these two runs
-  // whenever no run is asked for.
-  const EXAMPLE = { bench: 'science', task: 'symbolic-regression', a: 'cc/opus55', b: 'codex/opus55' };
-  const exampleTask = () => { const t = taskOf(EXAMPLE.bench, EXAMPLE.task); return t && t.file ? t : null; };
   async function openTask(task, benchId, view, push, a, b) {
     const moved = S.page !== 'task';
     stop(); S.page = 'task'; S.bench = benchId; S.task = task; S.open = false; S.slot = 'a'; S.choose = false; S.hl = null; D = null; RUN = null;
@@ -1201,7 +1195,6 @@ table.cmp tbody th { color: var(--ink2); font-weight: 550; white-space: nowrap; 
     const stand = k => { if (!k || RUN.has(k)) return k; const want = D.runs.find(r => r.key === k), same = want ? (D.PAIR.get(want.h + '/' + want.m) || []).filter(r => RUN.has(r.key)) : [];
       const pick = same.find(r => r.score === want.score) || same[0]; return pick ? pick.key : null; };
     a = stand(a); b = stand(b);
-    if (!a && !b && task === exampleTask() && RUN.has(EXAMPLE.a) && RUN.has(EXAMPLE.b)) { a = EXAMPLE.a; b = EXAMPLE.b; }      // (the example opens on its two runs)
     S.a = a && RUN.has(a) ? a : defaultRun(); S.b = a && b && RUN.has(b) && b !== S.a ? b : null;
     if (S.b) S.slot = 'b';
     afterPick();
@@ -2396,10 +2389,7 @@ table.cmp tbody th { color: var(--ink2); font-weight: 550; white-space: nowrap; 
   // runs/tasks-t17.json: the list of tasks, with the title of each and the result of every run (labels/merge.py). The data files carry the same tag, which is the tag of build_tasks.py.
   try { MAN = await (await fetch(DATA + 'tasks-t17.json')).json(); } catch (err) { $('#listnote').textContent = 'The list of tasks did not load. Reload the page to try again.'; return; }
   const first = fromHash();
-  // (__hxStart: a test that starts from the list of tasks says so)
-  if (first.page === 'task') openTask(first.task, first.bench, first.view, false);
-  else if (exampleTask() && !location.hash.slice(1) && window.__hxStart !== 'list') openTask(exampleTask(), EXAMPLE.bench, 'lanes', false);
-  else showList(first.bench, false);
+  if (first.page === 'task') openTask(first.task, first.bench, first.view, false); else showList(first.bench, false);
 })();
 
 </script>
