@@ -35,6 +35,12 @@ export const HARNESS_ICON = {
     fillRule: 'evenodd',
     paths: ['M20.998 10.949H24v3.102h-3v3.028h-1.487V20H18v-2.921h-1.487V20H15v-2.921H9V20H7.488v-2.921H6V20H4.487v-2.921H3V14.05H0V10.95h3V5h17.998v5.949zM6 10.949h1.488V8.102H6v2.847zm10.51 0H18V8.102h-1.49v2.847z'],
   },
+  // home: Cursor CLI, the hexagon that marks it in the paper's figures and the home page's race (not a brand mark)
+  cursor: {
+    box: [2.474, 1, 19.052, 22],
+    share: 0.66, // home figure: near the others' size, so a small mark reads as a hexagon
+    paths: ['M12 1L21.526 6.5V17.5L12 23L2.474 17.5V6.5Z'],
+  },
   pi: {
     box: [4.959, 4.959, 14.083, 14.083],
     fillRule: 'evenodd',

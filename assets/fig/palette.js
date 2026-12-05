@@ -27,5 +27,5 @@ export const PALETTE_KEY = lastValid('palette', (v) => (PALETTES[v] ? v : null))
 // a CSS hex colour, #rgb or #rrggbb, with or without the '#': anything else is ignored and the palette's own purple stands
 const parseHex = (v) => { const m = /^#?([0-9a-f]{3}|[0-9a-f]{6})$/i.exec((v || '').trim()); if (!m) return null; const h = m[1].length === 3 ? m[1].replace(/./g, (ch) => ch + ch) : m[1]; return '#' + h.toLowerCase(); };
 export const CODEX_OVERRIDE = lastValid('codex', parseHex);
-export const HARNESS_COLOR = { pi: PALETTES[PALETTE_KEY].pi, cc: PALETTES[PALETTE_KEY].cc, codex: CODEX_OVERRIDE || PALETTES[PALETTE_KEY].codex };
+export const HARNESS_COLOR = { pi: PALETTES[PALETTE_KEY].pi, cc: PALETTES[PALETTE_KEY].cc, codex: CODEX_OVERRIDE || PALETTES[PALETTE_KEY].codex, cursor: '#0098c7' }; // home: Cursor CLI, the race's blue
 export const HARNESS_WORD = Object.assign({}, PALETTES[PALETTE_KEY].words, CODEX_OVERRIDE ? { codex: 'purple, overridden by ?codex' } : {});
