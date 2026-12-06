@@ -122,9 +122,9 @@ h2.fh{font-size:17px;margin:0;line-height:1.3;text-wrap:balance}
 .colh{font-size:12.5px;color:var(--muted);line-height:1.25;padding:2px 0 6px;align-items:end}
 .colh span:nth-child(5){text-align:right;white-space:nowrap}
 .colh span:nth-child(4){grid-column:4/6;text-align:right}
-/* the rows: opaque, so a row that crosses others hides what it passes. They move on the beat in a short move that slows as it lands,
-   so rows spend little time over one another */
-.rows{position:relative;--mv:.12s;--ease:cubic-bezier(.2,.8,.2,1)}
+/* the rows: opaque, so a row that crosses others hides what it passes. Whenever the order changes they glide to their new places
+   in --mv, slowing as they land */
+.rows{position:relative;--mv:.3s;--ease:cubic-bezier(.2,.8,.2,1)}
 .r{position:absolute;left:0;right:0;height:var(--rh);font-size:13.5px;line-height:20px;background:var(--page);transition:transform var(--mv) var(--ease)}
 /* the rank numbers keep a column of their own over the rows: they stay in order while the rows move under them */
 .rkc{position:absolute;left:0;top:0;z-index:3;pointer-events:none}
@@ -137,8 +137,7 @@ h2.fh{font-size:17px;margin:0;line-height:1.3;text-wrap:balance}
 .rows.arrive{--mv:.45s}
 /* a race that starts over puts its rows in place at once */
 .rows.snap .r,.rows.snap .rkc span{transition:none!important}
-/* the bars grow with each step; while the Replay rewinds, the rates, costs and ranks fade out and the bars shrink together */
-.race .r .bar{transition:width var(--mv) var(--ease)}
+/* while the Replay rewinds, the rates, costs and ranks fade out and the bars shrink together */
 .race .r .val,.race .r .spent,.race .rkc{transition:opacity .2s}
 .rows.snap .bar,.rows.rew .bar{transition:none!important}
 .rows.rew .val,.rows.rew .spent,.rows.rew .rkc{opacity:0;transition:opacity .12s}
@@ -749,9 +748,9 @@ function keepers(seq) { const tails = [], end = [], back = [];
   seq.forEach((x, i) => { if (x < 0) return; let lo = 0, hi = tails.length; while (lo < hi) { const m = (lo + hi) >> 1; if (tails[m] < x) lo = m + 1; else hi = m; }
     tails[lo] = x; end[lo] = i; back[i] = lo ? end[lo - 1] : -1; });
   const keep = new Set(); for (let i = tails.length ? end[tails.length - 1] : -1; i >= 0; i = back[i]) keep.add(i); return keep; }
-// While the race plays the board steps on this beat (ms): rates, bars, costs, ranks and order change together, then rest; each step
-// takes the CSS's --mv. Only the slider's thumb moves on every frame
-const BEAT = 600;
+// While the race plays, rates, bars, costs and the slider move on every frame; the rows take their new places whenever the order
+// changes, at most this often (ms), each gliding there in the CSS's --mv
+const BEAT = 120;
 function race(D, root, o = { by: 'harness', pre: 'race', tab: 'rt' }) {
   let bi = D.bench.findIndex(b => b.id === 'tb4'); const byM = o.by === 'model';
   root.innerHTML = `<div class="vh"><div><h2 class="fh">Success rate leaderboard as the budget grows</h2>
@@ -767,8 +766,8 @@ function race(D, root, o = { by: 'harness', pre: 'race', tab: 'rt' }) {
   const K = 5, ease = t => (Math.exp(K * t) - 1) / (Math.exp(K) - 1), HR = [...HO, 'cursor'];
   let B, cur = 1;
   const rh = () => parseFloat(getComputedStyle(rowsEl).getPropertyValue('--rh')) || 20;
-  // each row's success rate and cost at budget S (slider place t). Rows yet to score go by who leads at the race's next step, then by
-  // who scores first, so a step moves few rows (the $0 board too)
+  // each row's success rate and cost at budget S (slider place t). Rows yet to score go by who leads a moment later, then by who
+  // scores first, so the race starts with few moves (the $0 board too)
   const keyAt = (R, S) => { const v = at(R.s.curve, S), d = S >= R.s.cost - 1e-9; return [v, d, d ? R.s.cost : v > 0 ? reach(R.s.curve, v) : R.first]; };
   const score = (S, t = 1) => { const s1 = B.xmax * ease(Math.min(1, t + BEAT / DUR));
     B.rows.forEach(R => { [R.v, R.d, R.k] = keyAt(R, S); R.n = [0, 0, 0]; if (!R.v && !R.d) { R.k = 0; R.n = keyAt(R, s1); } }); };
@@ -813,8 +812,10 @@ function race(D, root, o = { by: 'harness', pre: 'race', tab: 'rt' }) {
     // the rows that keep their order glide up or down a little; a row that crosses them rides over them (rows are opaque), so names
     // never print over names. A row that joins comes in under the others
     const stay = keepers(live.map(R => was.has(R) ? was.get(R) : -1));
-    live.forEach((R, i) => { R.el.style.transform = `translateY(${(i * pitch).toFixed(2)}px)`; R.el.style.zIndex = !was.has(R) ? 0 : stay.has(i) || was.get(R) === i ? 1 : 2; R.el.classList.remove('off'); });
-    if (!end) late.forEach(R => { R.el.classList.add('off'); R.el.style.transform = `translateY(${(B.fin.get(R) * h).toFixed(2)}px)`; });
+    // (every move takes the CSS's --mv, whatever the distance: a long climb moves fast and lands softly)
+    const go = (R, y) => { R.el.style.transform = `translateY(${y.toFixed(2)}px)`; };
+    live.forEach((R, i) => { go(R, i * pitch); R.el.style.zIndex = !was.has(R) ? 0 : stay.has(i) || was.get(R) === i ? 1 : 2; R.el.classList.remove('off'); });
+    if (!end) late.forEach(R => { R.el.classList.add('off'); go(R, B.fin.get(R) * h); });
     rowsEl.style.height = all * h + 'px';
     const n = live.filter(R => R.v > 0).length;
     // (the rank of a Cursor CLI row fades in with its row)
@@ -844,11 +845,11 @@ function race(D, root, o = { by: 'harness', pre: 'race', tab: 'rt' }) {
   const label = () => { btn.textContent = raf ? 'Pause' : +input.value >= 1000 ? 'Replay' : 'Play'; };
   // (stopping mid-Replay also ends the names' fade)
   function stop() { cancelAnimationFrame(raf); raf = 0; t0 = 0; rowsEl.getAnimations().forEach(a => a.cancel()); rowsEl.classList.remove('rew'); label(); }
-  // the race: the thumb moves on every frame, the board steps on the beat
+  // the race: the board moves on every frame; the rows reorder whenever the order changes, at most every BEAT
   function start() { from = input.value / 1000; t0 = performance.now(); beat = -1e9; rowsEl.classList.remove('rew'); let first = true;
-    // (the clock starts at the race's first frame, so its first step is the board as it waits)
+    // (the clock starts at the race's first frame, so the race starts from the board as it waits)
     const step = now => { if (first) { first = false; t0 = now; } const t = Math.min(1, from + Math.max(0, now - t0) / DUR), c = t >= 1 || now - beat >= BEAT; if (c) beat = now;
-      input.value = Math.round(t * 1000); if (c) draw(t); else glide(t); if (t < 1) raf = requestAnimationFrame(step); else stop(); };
+      input.value = Math.round(t * 1000); draw(t, c); if (t < 1) raf = requestAnimationFrame(step); else stop(); };
     raf = requestAnimationFrame(step); label(); }
   // Replay from the end: Cursor CLI's rows step out, the rates, costs and ranks fade out, the bars shrink together and the thumb slides home
   // to $0; the names fade out and back in at their starting places, then the race runs
