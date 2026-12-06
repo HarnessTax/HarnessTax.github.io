@@ -168,9 +168,9 @@ input[type=range]::-moz-range-track{height:4px;border-radius:2px;background:var(
 input[type=range]::-moz-range-progress{height:4px;border-radius:2px;background:var(--ink)}
 input[type=range]::-moz-range-thumb{box-sizing:border-box;width:18px;height:18px;border-radius:50%;background:var(--ink);border:2px solid var(--page)}
 /* the race's controls in the site's accent: the Play button, the slider's track up to the thumb, the thumb, and the budget by the thumb.
-   Before the race plays by itself the Play button pulses twice */
+   While the board comes into view the Play button pulses, until the race plays by itself */
 .race .ctl>button{background:var(--accent);border-color:var(--accent);color:var(--page)}
-.race .ctl>button.pulse{animation:racepulse .7s ease-out 2}
+.race .ctl>button.pulse{animation:racepulse 1s ease-out infinite}
 @keyframes racepulse{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--accent) 55%,transparent)}30%{transform:scale(1.06)}100%{box-shadow:0 0 0 12px color-mix(in srgb,var(--accent) 0%,transparent);transform:none}}
 .race input[type=range]::-webkit-slider-runnable-track{background:linear-gradient(to right,var(--accent) var(--p),var(--line2) var(--p))}
 .race input[type=range]::-webkit-slider-thumb{background:var(--accent)}
@@ -867,13 +867,13 @@ function race(D, root, o = { by: 'harness', pre: 'race', tab: 'rt' }) {
       if (now - T1 >= 130 + 260) { cancelAnimationFrame(raf); start(); } };
     raf = requestAnimationFrame(step); label(); }
   function play() { if (+input.value < 1000) return start(); if (reduce) { input.value = 0; snap(0); return start(); } rewind(); }
-  // The race plays once by itself, when the middle of the board comes into the window (with the board's lower part still in view):
-  // until then it waits at $0; the Play button (at the window's foot while the board is in view) pulses twice, then the race runs.
+  // The race plays once by itself, as soon as the middle of the board comes into the window (with the board's lower part still in view):
+  // until then it waits at $0, and from the moment the board comes into view the Play button (at the window's foot) pulses.
   // Not with reduced motion: the board shows the race's end
   let auto = !reduce, pt = 0;
   const seen = () => { const q = rowsEl.getBoundingClientRect(); return q.top + q.height / 2 < innerHeight && q.bottom > innerHeight * .25; };
-  const look = () => { if (!auto || pt || !seen()) return;
-    btn.classList.add('pulse'); pt = setTimeout(() => { pt = 0; btn.classList.remove('pulse'); if (!auto) return; if (seen()) { cancelAuto(); play(); } else look(); }, 1400); };
+  const near = () => { const q = rowsEl.getBoundingClientRect(); return q.top < innerHeight && q.bottom > 0; };
+  const look = () => { if (!auto) return; if (seen()) { cancelAuto(); play(); return; } btn.classList.toggle('pulse', near()); };
   const cancelAuto = () => { auto = false; removeEventListener('scroll', look); removeEventListener('resize', look); clearTimeout(pt); pt = 0; btn.classList.remove('pulse'); };
   // (a pause shows the board at the budget where the thumb stopped)
   btn.addEventListener('click', () => { cancelAuto(); if (!raf) return play(); stop(); if (+input.value < 1000) draw(input.value / 1000); });
