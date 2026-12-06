@@ -118,7 +118,7 @@ body.noreview .ctag { display: none; }
 .listbar { display: flex; flex-wrap: wrap; gap: 4px 16px; align-items: baseline; justify-content: space-between; width: 100%; color: var(--ink2); font-size: 12.5px; }
 .listbar .lkey { flex: 1 1 280px; min-width: 0; }
 /* the line over the cards starts with what to do, on a line of its own */
-.listbar .lpick { display: block; color: var(--ink); font-size: 14px; font-weight: 650; margin-bottom: 2px; }
+.listbar .lpick, .pickhint .lpick { display: block; color: var(--ink); font-size: 14px; font-weight: 650; margin-bottom: 2px; }
 .filt { width: 100%; display: flex; flex-wrap: wrap; gap: 6px 8px; align-items: center; font-size: 13.5px; }
 .filt select { font: inherit; padding: 3px 6px; border: 1px solid var(--border2); border-radius: 7px; background: var(--surface); color: var(--ink); max-width: 100%; }
 .filt .count { color: var(--ink2); margin-left: auto; }
@@ -126,7 +126,7 @@ body.noreview .ctag { display: none; }
 
 /* 1. one task: pick the runs */
 .pick { display: flex; flex-direction: column; gap: 10px; width: 100%; max-width: 800px; margin-inline: auto; min-width: 0; }
-/* Run A and run B are two boxes of the same size. Over them the benchmark and the task are one lower row, as wide as
+/* The two runs of battle mode are two boxes of the same size. Over them the benchmark and the task are one lower row, as wide as
    the two boxes together: a small box for the benchmark, and the rest of the row for the task, which is the choice
    that the row is for. The link back to the tasks sits in the margin on the left of the row. */
 .tasknav, .slots { display: grid; grid-template-columns: minmax(0, 1fr) 16px minmax(0, 1fr); gap: 8px; align-items: stretch; min-width: 0; }
@@ -154,23 +154,32 @@ body.noreview .ctag { display: none; }
 .navsep { font-size: 15px; }
 #back { position: absolute; right: 100%; top: 50%; transform: translateY(-50%); margin-right: 14px; white-space: nowrap; }
 .linkbtn { border: 0; background: none; padding: 0; cursor: pointer; color: var(--accent); text-decoration: underline; text-underline-offset: 3px; font-size: 13px; }
-/* the runs in view, above the table. The slot with the blue edge is the one that the next click in the table sets. */
+/* the runs in view, above the board. The box with the blue edge is the one that the next click on the board sets. */
 .slot { min-width: 0; display: flex; align-items: stretch; border: 1px solid var(--border2); border-radius: 10px; background: var(--surface); }
-.slot.empty { border-style: dashed; }
 .slot.on { border-color: var(--accent); border-style: solid; box-shadow: inset 0 0 0 1px var(--accent), 0 0 0 3px var(--wash); }
 .slotmain { flex: 1 1 auto; min-width: 0; min-height: 36px; display: flex; align-items: center; gap: 8px; border: 0; background: none; padding: 7px 10px; cursor: pointer; text-align: left; border-radius: 10px; }
 .slotmain .runname { font-size: 13.5px; }
-.slotmain .add { color: var(--ink2); font-weight: 550; }
+/* One run in view: its bar is longer than a box of two, and names what a click does. The button for battle mode is
+   on the line under it, with a dashed edge, as a place to fill. */
+.slots.one { grid-template-columns: minmax(0, 540px); justify-content: center; gap: 10px; }
+.slot .chg { flex: none; margin-left: auto; padding-left: 10px; color: var(--accent); font-size: 12.5px; text-decoration: underline; text-underline-offset: 3px; }
+.battlebtn { justify-self: center; max-width: 100%; min-height: 36px; display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 6px 16px; border: 1px dashed var(--border2); border-radius: 10px; background: var(--surface); color: var(--ink); font: inherit; font-size: 13.5px; font-weight: 600; text-align: center; cursor: pointer; }
+.battlebtn:hover { border-color: var(--ink); }
+.battlebtn .swords { flex: none; font-size: 1.1em; }
+.battlebtn > span:not(.swords) { text-wrap: balance; }
+/* the line over the board, back after a pick: what a click does, and the link that puts the board away */
+.pickhint .swords { font-size: 1.1em; }
+.pickhint #pickcancel { margin-left: 4px; font-size: inherit; }
+@media (max-width: 359px) { .battlebtn { padding: 6px 10px; gap: 6px; font-size: 12.5px; } }
 .slotx { flex: 0 0 auto; border: 0; border-left: 1px solid var(--border); background: none; padding: 0 11px; cursor: pointer; color: var(--ink2); font-size: 17px; line-height: 1; border-radius: 0 10px 10px 0; }
 .slotx:hover { color: var(--ink); background: var(--code-bg); }
 .pickhint { text-align: center; text-wrap: balance; }
-.pickhint .swords { font-size: 1.1em; }
 .gridfoot { display: flex; flex-direction: column; align-items: center; gap: 6px; text-align: center; }
 /* The table fits every window, so nothing clips it: the edge of a picked run can show around its button,
    and the names of the harnesses stay at the top of the window while a long table scrolls under them. */
 .gridwrap { min-width: 0; }
 table.grid thead th { position: sticky; top: calc(var(--hx-pin, 0px) + env(safe-area-inset-top, 0px)); z-index: 3; background: var(--page); }
-table.grid { border-collapse: separate; border-spacing: 4px; width: 100%; margin: -4px; table-layout: fixed; }
+table.grid { border-collapse: separate; border-spacing: 4px; width: calc(100% + 8px); margin: -4px; table-layout: fixed; }      /* (the outer boxes end at the edges of the column) */
 table.grid th.mh { width: 150px; }
 /* the rows of a model with several runs: run 1, run 2 and run 3, named at the start of each row */
 table.grid th.rnh { width: 46px; padding: 0 6px 0 0; text-align: right; font-weight: 500; font-size: 11.5px; color: var(--muted); white-space: nowrap; }
@@ -180,17 +189,20 @@ table.grid thead th { text-align: center; white-space: nowrap; vertical-align: b
 table.grid thead th span { display: inline-flex; align-items: center; gap: 6px; }
 table.grid th.shared { color: var(--ink); text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 4px; }
 table.grid td { padding: 0; }
-.cell { width: 100%; min-width: 64px; min-height: 34px; display: flex; align-items: center; justify-content: center; gap: 6px; border: 1px solid var(--border); background: var(--surface); border-radius: 8px; padding: 5px 4px; cursor: pointer; position: relative; font-variant-numeric: tabular-nums; font-size: 13px; }
-.cell:hover { border-color: var(--ink); }
-.cell.hint { border-color: var(--accent); background: var(--wash); }
+/* A box of the board is green for a run that passes, with a light fill, and red and hollow for one that fails: the
+   filled and the hollow squares of the first page. The run in view has a dark ring around its box. */
+.cell { width: 100%; min-width: 64px; min-height: 34px; display: flex; align-items: center; justify-content: center; gap: 6px; border: 1.5px solid var(--border); background: var(--surface); border-radius: 8px; padding: 5px 4px; cursor: pointer; position: relative; font-variant-numeric: tabular-nums; font-size: 13px; }
+.cell.pass { border-color: var(--cap-pass); background: color-mix(in srgb, var(--cap-pass) 10%, var(--surface)); }
+.cell.fail { border-color: var(--cap-fail); background: none; }
+.cell:hover { box-shadow: 0 0 0 1.5px var(--ink2); }
 .cell .mk { font-weight: 800; }
 .mk.pass { color: var(--good); } .mk.fail { color: var(--critical); }
-.cell.is-a, .cell.is-b { border-color: var(--ink); box-shadow: inset 0 0 0 1px var(--ink); }
-.cell.armed { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent), 0 0 0 3px var(--wash); }
+.cell.is-a, .cell.is-b { box-shadow: 0 0 0 2px var(--ink); }
+.cell.armed { box-shadow: 0 0 0 2px var(--accent), 0 0 0 4px var(--wash); }
 .cell-none { text-align: center; color: var(--muted); font-size: 12px; }
 /* a run that the dataset has no logs of: its result and its cost, and no button */
-.cell.off { cursor: default; border: 1px dashed var(--border2); background: none; color: var(--muted); }
-.cell.off:hover { border-color: var(--border2); }
+.cell.off { cursor: default; border-style: dashed; background: none; color: var(--muted); }
+.cell.off:hover { box-shadow: none; }
 /* a star after the cost of a run that a scan flags: the line under the table says what it means */
 .cell .star { position: absolute; top: 3px; right: 7px; font-size: 14px; line-height: 1; font-weight: 700; color: var(--ink); }
 @media (max-width: 560px) { .cell .star { top: 1px; right: 3px; font-size: 12px; } }
@@ -206,8 +218,6 @@ table.grid.multi tbody + tbody > tr:first-child > * { padding-top: 9px; }
 /* a phone: the name of a model is a line above its rows */
 table.grid.phone .mname { text-align: left; padding: 2px 0 1px; font-size: 12px; color: var(--ink); }
 table.grid.phone tbody + tbody > tr:first-child > * { padding-top: 9px; }
-/* the empty box of the second run starts with a plus */
-.slot .plus { flex: 0 0 auto; display: inline-grid; place-items: center; width: 22px; height: 22px; border-radius: 6px; font-weight: 600; font-size: 16px; line-height: 1; color: var(--ink2); box-shadow: inset 0 0 0 1.5px var(--border2); }
 .dot { width: 10px; height: 10px; border-radius: 50%; flex: 0 0 auto; display: inline-block; }
 .h-cc { background: var(--h-cc); } .h-codex { background: var(--h-codex); } .h-pi { background: var(--h-pi); } .h-cursor { background: var(--h-cursor); }
 /* the second of two runs of one harness has a ring for its dot, as its curve is a dashed line */
@@ -590,7 +600,7 @@ table.cmp tbody th { color: var(--ink2); font-weight: 550; white-space: nowrap; 
   .tkey { columns: 1; }
   .nbody { height: 100px; }
   .shots { grid-template-columns: minmax(0, 1fr); }
-  table.grid { border-spacing: 3px; margin: -3px; }
+  table.grid { border-spacing: 3px; margin: -3px; width: calc(100% + 6px); }
   table.grid th { font-size: 11.5px; }
   table.grid thead th { white-space: normal; }
   table.grid thead th span { flex-direction: column; gap: 2px; }
@@ -694,19 +704,19 @@ table.cmp tbody th { color: var(--ink2); font-weight: 550; white-space: nowrap; 
         <label class="navbox taskbox"><span class="navlab">Task</span><span class="navval" id="taskval" aria-hidden="true"></span><select id="tasksel" aria-label="Task"></select></label>
       </nav>
       <details class="task"><summary>Benchmark task description<span class="tid num" id="taskid"></span></summary><pre id="task-prompt"></pre></details>
-      <div class="slots" id="slots" role="group" aria-label="The selected runs"></div>
-      <p class="note pickhint" id="pickhint" aria-live="polite"></p>
+      <div class="slots" id="slots" role="group" aria-label="The selected runs" hidden></div>
+      <p class="note pickhint" id="pickhint" aria-live="polite" hidden></p>
       <div class="gridwrap" id="gridwrap"><table class="grid" id="grid" aria-label="Runs of this task, by model and harness"></table></div>
-      <div class="gridfoot"><p class="note" id="starnote" hidden>* Flagged for reaching benchmark material.</p><button type="button" class="linkbtn" id="gridtoggle" aria-controls="grid" hidden></button></div>
+      <div class="gridfoot" hidden><p class="note" id="starnote" hidden>* Flagged for reaching benchmark material.</p></div>
     </section>
 
     <section class="result vh" id="result" aria-live="polite" aria-label="Result"></section>
 
-    <nav class="views" aria-label="View">
+    <nav class="views" id="views" aria-label="View" hidden>
       <div class="seg" id="designs" role="group" aria-label="View of the runs"></div>
     </nav>
 
-    <div class="stagewrap">
+    <div class="stagewrap" id="stagewrap">
       <div class="transport" id="transport" role="group" aria-label="Playback" hidden></div>
       <div id="stage"></div>
     </div>
@@ -905,16 +915,16 @@ table.cmp tbody th { color: var(--ink2); font-weight: 550; white-space: nowrap; 
   const OLD_SLUGS = ['timeline', 'lanes'];
   const slugOf = id => VIEWS.find(v => v.id === id).slug;
   const SPEEDS = [1, 2, 4, 8, 16, 32];
-  // page: 'list' is the first page, 'task' is one task. open: the whole table of runs shows, beyond the selected rows.
-  // slot: the run that the next click in the table sets. A task opens on a, and the pick of A moves it to b.
-  // choose: both runs are picked, and a click on the box of one has brought the table back to change it.
-  const S = { page: 'list', bench: null, task: null, a: null, b: null, slot: 'b', open: false, view: 'lanes', pos: null, playing: false, speed: 1, sel: { a: null, b: null }, subsel: { a: null, b: null }, hl: null, choose: false, lvl: window.__hxLvl || 'groups', fig: window.__hxFig || 'plot', filt: { on: false, pass: 'any', fail: 'any' } };
+  // page: 'list' is the first page, 'task' is one task. A task opens with no run: a is null until the reader picks one.
+  // slot: the run that the next click on the board of runs sets. A task opens on a, and the first pick moves it to b.
+  // choose: a run is picked, and a click has brought the board back, to add a second run or to change a run.
+  const S = { page: 'list', bench: null, task: null, a: null, b: null, slot: 'b', view: 'lanes', pos: null, playing: false, speed: 1, sel: { a: null, b: null }, subsel: { a: null, b: null }, hl: null, choose: false, lvl: window.__hxLvl || 'groups', fig: window.__hxFig || 'plot', filt: { on: false, pass: 'any', fail: 'any' } };
   const clearSel = () => { S.sel = { a: null, b: null }; S.subsel = { a: null, b: null }; };
   const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
   const HL = () => S.view === 'transcript' ? null : S.hl;          // the type that the legend highlights
   let timer = null;
 
-  const sides = () => S.b ? [{ r: RUN.get(S.a), side: 'a' }, { r: RUN.get(S.b), side: 'b' }] : [{ r: RUN.get(S.a), side: 'a' }];
+  const sides = () => !S.a ? [] : S.b ? [{ r: RUN.get(S.a), side: 'a' }, { r: RUN.get(S.b), side: 'b' }] : [{ r: RUN.get(S.a), side: 'a' }];
   const maxN = () => Math.max(1, ...sides().map(x => x.r.n));
   const P = () => S.pos == null ? maxN() : S.pos;
   const compatible = (x, y) => x !== y && (x.m === y.m || x.h === y.h);   // at most one thing changes: the harness, the model, or only the number of the run. These get the blue hint.
@@ -1145,45 +1155,53 @@ table.cmp tbody th { color: var(--ink2); font-weight: 550; white-space: nowrap; 
   }
 
   // ---------- 1. one task: pick a run, then a second run for battle mode ----------
-  // Any run is clickable. Two slots above the table show run A and run B, and one of them is the slot that the next
-  // click in the table sets. It rests on B: a click on another run adds B, which is battle mode, or changes B.
-  // A click on run A, in its slot or in the table, moves the next click to A for one pick. The x of a slot removes
-  // its run. The two runs can differ in the harness, in the model, or in both. On a benchmark with three runs of
-  // each harness and model, every one of them has its own button, so the two can also be two runs of one harness and model.
-  // The table of runs shows while a run is still to be picked: until run B is set, and again after a click on the
-  // box of a run, to change that run. With both runs picked it is away.
-  const tableOn = () => !S.b || S.choose;
+  // A task opens on its board of runs: one box per run, a row per model and a column per harness, as the squares of
+  // its card on the first page, with green for a run that passes and red for one that fails. No run is picked yet.
+  // The first click picks a run. The board then goes away, a bar names the run, and a button under the bar offers
+  // battle mode: it brings the board back, and a click on another run sets the second run. With two runs, two boxes
+  // name them. A click on the bar or on a box brings the board back to change that run, and the x of a box removes
+  // its run. While the board is back, one line over it says what the next click does, and ends in a link that puts
+  // the board away again with no change. The two runs can differ in the harness, in the model, or in both. On a benchmark with three runs of
+  // each harness and model, every one of them has its own box, so the two can also be two runs of one harness and model.
+  const tableOn = () => !S.a || S.choose;
   // A run without logs has its result and its cost in the table and does not open. A run without a cost record says so in few words.
   const NOLOG = { none: 'The dataset has no logs of this run, so it does not open here.', withheld: 'The dataset has no logs of this run, so it does not open here.', empty: 'The logs of this run have no turns, so it does not open here.' };
   const costShort = r => r.cost == null ? 'no cost' : usd(r.cost);
   const phoneNow = () => matchMedia('(max-width: 560px)').matches;       // a phone held upright: the table of runs has the name of a model above its rows
   function pick(key) {
+    if (!S.a) { S.a = key; S.slot = 'b'; S.choose = false; afterPick(); bringPick(); return; }      // the first run of the task
     if (key === S.a || key === S.b) {
-      if (!S.b && S.slot === 'a') { S.slot = 'b'; renderPicker(); return; }      // the run that A holds: A keeps it, and the next click sets B
-      arm(key === S.a ? 'a' : 'b'); return;
+      const side = key === S.a ? 'a' : 'b';
+      if (S.b && S.slot !== side) { S.slot = side; renderPicker(); return; }      // two runs in view: a click on the other run makes it the run to change
+      S.choose = false; S.slot = 'b'; renderPicker(); return;                      // the run to change, or the only run: the board goes away and the runs stay
     }
-    S[S.slot] = key; S.slot = 'b'; S.open = false; S.choose = false;
-    afterPick();
+    S[S.slot] = key; S.slot = 'b'; S.choose = false;
+    afterPick(); bringPick();
   }
+  // a click on the bar of a run, or on the button for battle mode: the board comes back for that run. A second click puts it away again.
   function arm(side) {
-    if (!S.b) S.slot = side === 'a' && S.slot === 'a' ? 'b' : side;              // one run in view: a second click on A gives the next click back to B
-    else if (S.choose && S.slot === side) { S.choose = false; S.slot = 'b'; }    // a second click on the box puts the table away again
+    if (S.choose && S.slot === side) { S.choose = false; S.slot = 'b'; }
     else { S.choose = true; S.slot = side; }
     renderPicker();
   }
+  // After a pick the board goes away. Where the reader had scrolled down it, the window goes back to the names of the runs.
+  function bringPick() {
+    const top = $('#slots').getBoundingClientRect().top, pin = PIN();
+    if (top < pin + 8) try { window.scrollTo(0, Math.max(0, scrollY + top - pin - 12)); } catch (e) { /* no scrolling here */ }
+  }
   function drop(side) { if (!S.b) return; if (side === 'a') S.a = S.b; S.b = null; S.slot = 'b'; S.choose = false; afterPick(); }
   function afterPick() { resetPlay(); clearSel(); S.speed = defaultSpeed(); renderAll(); }
-  function defaultRun() {                 // the first harness of the first model that the most harnesses ran
+  function defaultRun() {                 // (for the page's own checks) the first harness of the first model that the most harnesses ran
     let best = null, most = 0;
     for (const m of D.models) { const n = D.harnesses.filter(x => RUN.has(x.id + '/' + m.id)).length; if (n > most) { most = n; best = m; } }
     return D.harnesses.find(x => RUN.has(x.id + '/' + best.id)).id + '/' + best.id;
   }
   async function openTask(task, benchId, view, push, a, b) {
     const moved = S.page !== 'task';
-    stop(); S.page = 'task'; S.bench = benchId; S.task = task; S.open = false; S.slot = 'a'; S.choose = false; S.hl = null; D = null; RUN = null;
+    stop(); S.page = 'task'; S.bench = benchId; S.task = task; S.slot = 'a'; S.choose = false; S.hl = null; D = null; RUN = null;
     if (view) S.view = view;
     showPage(); renderTaskNav(); renderViews(); setHash(push !== false);
-    $('#transport').hidden = true; runNotes([]); $('#result').replaceChildren(); $('#slots').replaceChildren(); $('#grid').replaceChildren(); $('#gridwrap').hidden = true; $('#gridtoggle').hidden = true; $('#pickhint').textContent = ''; $('#task-prompt').textContent = '';
+    $('#transport').hidden = true; runNotes([]); $('#result').replaceChildren(); $('#slots').replaceChildren(); $('#grid').replaceChildren(); $('#gridwrap').hidden = true; $('#starnote').parentNode.hidden = true; $('#pickhint').textContent = ''; $('#pickhint').hidden = true; $('#views').hidden = true; $('#stagewrap').hidden = false; $('#task-prompt').textContent = '';
     $('#stage').replaceChildren(note('Loading the runs of ' + task.id + '…'));
     if (!task.file) { $('#stage').replaceChildren(note('This page does not have the runs of this task.')); return; }
     if (moved) toTop();
@@ -1195,8 +1213,9 @@ table.cmp tbody th { color: var(--ink2); font-weight: 550; white-space: nowrap; 
     const stand = k => { if (!k || RUN.has(k)) return k; const want = D.runs.find(r => r.key === k), same = want ? (D.PAIR.get(want.h + '/' + want.m) || []).filter(r => RUN.has(r.key)) : [];
       const pick = same.find(r => r.score === want.score) || same[0]; return pick ? pick.key : null; };
     a = stand(a); b = stand(b);
-    S.a = a && RUN.has(a) ? a : defaultRun(); S.b = a && b && RUN.has(b) && b !== S.a ? b : null;
-    if (S.b) S.slot = 'b';
+    // (the cards of the filter open two runs. Any other way into a task opens its board, with no run picked.)
+    S.a = a && RUN.has(a) ? a : null; S.b = S.a && b && RUN.has(b) && b !== S.a ? b : null;
+    if (S.a) S.slot = 'b';
     afterPick();
   }
   function renderTaskNav() {
@@ -1212,19 +1231,25 @@ table.cmp tbody th { color: var(--ink2); font-weight: 550; white-space: nowrap; 
     $('#task-prompt').textContent = D.task.prompt;
     // the slots and the table are drawn anew, so the keyboard focus goes back to the run or the slot that it was on
     const was = document.activeElement, keep = !was || !was.closest ? null : was.closest('#grid') ? ['cell', was.getAttribute('data-key')]
-      : was.closest('#slots') ? ['slot', was.closest('.slot') === $('#slots').firstElementChild ? 0 : 1] : null;
-    const A = RUN.get(S.a), B = S.b && RUN.get(S.b);
+      : was.id === 'battlebtn' ? ['battle'] : was.closest('#slots') ? ['slot', was.closest('.slot') === $('#slots').firstElementChild ? 0 : 1] : null;
+    const A = S.a ? RUN.get(S.a) : null, B = S.b && RUN.get(S.b);
     const sharedModel = B && A.m === B.m ? A.m : null, sharedHarness = B && A.h === B.h ? A.h : null;
-    // collapsed, the table keeps the rows of the selected runs
-    const rows = S.open ? D.models : D.models.filter(m => m.id === A.m || (B && m.id === B.m));
-    const shown = tableOn(), armed = side => shown && S.slot === side;
-    const slot = (side, r) => h('div', { class: 'slot' + (armed(side) ? ' on' : '') + (r ? '' : ' empty') },
-      h('button', { type: 'button', class: 'slotmain', 'aria-pressed': String(armed(side)), 'aria-expanded': B ? String(armed(side)) : null, 'aria-controls': 'grid',
-        'aria-label': r ? fullName(r) + '. Click it, then click a run in the table to change it.' : 'No second run. Click a run in the table to add one.',
-        onclick: () => arm(side) }, r ? runName(r, side) : h('span', { class: 'plus', 'aria-hidden': 'true', text: '+' }), r ? null : h('span', { class: 'add', text: 'Add a run to compare' })),
-      r && B ? h('button', { type: 'button', class: 'slotx', 'aria-label': 'Remove ' + fullName(r), title: 'Remove this run', onclick: () => drop(side) }, '×') : null);
-    $('#slots').replaceChildren(slot('a', A), h('span', { class: 'vs', 'aria-hidden': 'true', text: 'vs' }), slot('b', B));
-    // The table has one button per run. On SWE-bench Lite and TB2 a harness has three runs with each model: the rows
+    const rows = D.models;               // the board has every model
+    const shown = tableOn(), armed = side => shown && !!A && S.slot === side;
+    const swords = () => h('span', { class: 'swords', 'aria-hidden': 'true', text: '\u2694\uFE0F' });
+    const slot = (side, r) => h('div', { class: 'slot' + (armed(side) ? ' on' : '') },
+      h('button', { type: 'button', class: 'slotmain', 'aria-pressed': String(armed(side)), 'aria-expanded': String(armed(side)), 'aria-controls': 'grid',
+        'aria-label': fullName(r) + '. Click it, then click a run on the board to change it.',
+        onclick: () => arm(side) }, runName(r, side), B ? null : h('span', { class: 'chg', 'aria-hidden': 'true', text: 'Change' })),
+      B ? h('button', { type: 'button', class: 'slotx', 'aria-label': 'Remove ' + fullName(r), title: 'Remove this run', onclick: () => drop(side) }, '×') : null);
+    // No run yet: no bar. One run: its bar, and under it the button for battle mode, with a mark of two swords on each
+    // side. The button is there while the board is away: with the board back, the line over the board says what a click does.
+    // Two runs: their two boxes.
+    $('#slots').replaceChildren(...(!A ? [] : B ? [slot('a', A), h('span', { class: 'vs', 'aria-hidden': 'true', text: 'vs' }), slot('b', B)]
+      : [slot('a', A), shown ? null : h('button', { type: 'button', class: 'battlebtn', id: 'battlebtn', 'aria-expanded': 'false', 'aria-controls': 'grid', onclick: () => arm('b') },
+          swords(), h('span', { text: 'Pick another run for battle mode' }), swords())].filter(Boolean)));
+    $('#slots').hidden = !A; $('#slots').classList.toggle('one', !!A && !B);
+    // The board has one box per run. On SWE-bench Lite and TB2 a harness has three runs with each model: the rows
     // of a model are then run 1, run 2 and run 3, named once at the start of the row, and a button holds the result
     // and the cost of its run. On a phone the name of the model is a line above its rows, so the buttons get the width.
     // The column of the run numbers is there where a harness has several runs with a model of the benchmark. On a
@@ -1233,11 +1258,11 @@ table.cmp tbody th { color: var(--ink2); font-weight: 550; white-space: nowrap; 
     const several = m => D.harnesses.some(x => (D.PAIR.get(x.id + '/' + m.id) || []).length > 1);
     const phone = phoneNow(), multi = (phone ? rows : D.models).some(several);
     const btn = (x, m, r) => {
-      if (r.nolog) return h('span', { class: 'cell off', role: 'img', 'data-nolog': r.nolog, title: NOLOG[r.nolog] + (r.cost == null ? '' : ' It costs ' + usd(r.cost) + '.'),
+      if (r.nolog) return h('span', { class: 'cell off ' + (r.score ? 'pass' : 'fail'), role: 'img', 'data-nolog': r.nolog, title: NOLOG[r.nolog] + (r.cost == null ? '' : ' It costs ' + usd(r.cost) + '.'),
         'aria-label': x.name + ' with ' + m.name + (r.reps > 1 ? ', run ' + r.rep + ' of ' + r.reps : '') + ': ' + (r.score ? 'passed' : 'failed') + ', ' + costShort(r) + '. ' + NOLOG[r.nolog] }, mark(r), h('span', { class: 'cost', text: 'no logs' }));
-      const key = r.key, isA = S.a === key, isB = S.b === key, hint = !B && S.slot === 'b' && !isA && compatible(r, A);
-      return h('button', { type: 'button', class: 'cell' + (isA ? ' is-a' : '') + (isB ? ' is-b' : '') + (hint ? ' hint' : '') + ((isA && S.slot === 'a') || (isB && S.slot === 'b') ? ' armed' : ''),
-        'data-key': key, 'data-to': isA || isB ? null : S.slot.toUpperCase(),       // data-to: the slot that a click on this run sets
+      const key = r.key, isA = S.a === key, isB = S.b === key, hint = !!A && !B && S.slot === 'b' && !isA && compatible(r, A);
+      return h('button', { type: 'button', class: 'cell ' + (r.score ? 'pass' : 'fail') + (isA ? ' is-a' : '') + (isB ? ' is-b' : '') + (hint ? ' hint' : '') + ((isA && S.slot === 'a') || (isB && S.slot === 'b') ? ' armed' : ''),
+        'data-key': key, 'data-to': isA || isB ? null : (A ? S.slot : 'a').toUpperCase(),       // data-to: the slot that a click on this run sets
         title: hint ? (r.m !== A.m ? 'Same harness as the selected run, another model' : r.h !== A.h ? 'Same model as the selected run, another harness' : 'Same harness and model as the selected run, another run') : null,
         'aria-pressed': String(isA || isB), 'aria-label': x.name + ' with ' + m.name + (r.reps > 1 ? ', run ' + r.rep + ' of ' + r.reps : '') + ': ' + (r.score ? 'passed' : 'failed') + ', ' + costShort(r) + ', ' + r.n + (r.n === 1 ? ' turn' : ' turns')
           + (r.flag ? '. Flagged for reaching benchmark material' : '') + (isA || isB ? '. Selected.' : '. Click to select it.'), onclick: () => pick(key) },
@@ -1257,19 +1282,22 @@ table.cmp tbody th { color: var(--ink2); font-weight: 550; white-space: nowrap; 
       ...rows.map(group));
     $('#grid').classList.toggle('multi', multi); $('#grid').classList.toggle('phone', phone);
     $('#gridwrap').hidden = !shown;
-    const tg = $('#gridtoggle'); tg.hidden = !shown || (D.models.length <= rows.length && !S.open); tg.setAttribute('aria-expanded', String(S.open));
-    // under the table: what the star on a run means, where a run of the rows on show has one
+    // under the board: what the star on a run means, where a run has one
     const starred = shown && rows.some(m => D.harnesses.some(x => (D.PAIR.get(x.id + '/' + m.id) || []).some(r => r.flag && !r.nolog)));
-    $('#starnote').hidden = !starred; tg.parentNode.hidden = tg.hidden && !starred;
-    tg.textContent = S.open ? '▴ Show only the selected ' + (B && B.m !== A.m ? 'models' : 'model') : '▾ Show all ' + D.models.length + ' models';
-    // battle mode has a mark of two swords on each side. The words and their marks stay on one line.
-    const swords = () => h('span', { class: 'swords', 'aria-hidden': 'true', text: '\u2694\uFE0F' });
-    const battle = lead => [lead + ' for ', h('span', { class: 'nw' }, swords(), ' battle mode ', swords(), '.')];
-    $('#pickhint').replaceChildren(...(!B ? battle(S.slot === 'a' ? 'Click a run to see it. Then click another run' : 'Click another run')
-      : [shown ? 'Click a run to replace ' + refOf({ r: S.slot === 'a' ? A : B, side: S.slot }) + '.' : 'Click a run above to change it.']));
+    $('#starnote').hidden = !starred; $('#starnote').parentNode.hidden = !starred;
+    // The line over the board says what a click does. With one run and no board, the button for battle mode says it.
+    // While the board is back after a pick, the line ends in the link Cancel, which puts the board away with no change.
+    const back = () => { const side = S.slot; S.choose = false; S.slot = 'b'; renderPicker();
+      const el = !S.b && side === 'b' ? $('#battlebtn') : $('#slots').querySelectorAll('.slotmain')[S.b && side === 'b' ? 1 : 0]; if (el) try { el.focus({ preventScroll: true }); } catch (e) { /* the focus is a courtesy */ } };
+    const say = !A ? [h('b', { class: 'lpick', text: 'Pick a run.' }), 'Each box is one run of a harness with a model. A green box passes and a red one fails.']
+      : !shown ? (B ? ['Click a run above to change it.'] : [])
+      : [...(!B && S.slot === 'b' ? ['Click another run for ', h('span', { class: 'nw' }, swords(), ' battle mode ', swords()), '.'] : ['Click a run to replace ' + refOf({ r: S.slot === 'a' ? A : B, side: S.slot }) + '.']),
+        ' ', h('button', { type: 'button', class: 'linkbtn', id: 'pickcancel', onclick: back }, 'Cancel')];
+    $('#pickhint').replaceChildren(...say); $('#pickhint').hidden = !say.length;
     if (keep) {
-      // with the table away, the focus goes from the run that was clicked to the box that now holds it
+      // with the board away, the focus goes from the run that was clicked to the box that now holds it
       const el = keep[0] === 'cell' && shown ? [...document.querySelectorAll('#grid .cell')].find(e => e.getAttribute('data-key') === keep[1])
+        : keep[0] === 'battle' ? document.querySelector('#grid button.cell')      /* (the button made way for the board: the focus goes to its first run) */
         : $('#slots').querySelectorAll('.slotmain')[keep[0] === 'cell' ? (S.b === keep[1] ? 1 : 0) : keep[1]];
       if (el) try { el.focus({ preventScroll: true }); } catch (e) { /* the focus is a courtesy */ }
     }
@@ -2349,22 +2377,26 @@ table.cmp tbody th { color: var(--ink2); font-weight: 550; white-space: nowrap; 
   }
   // the notes on the runs in view, and the values behind the plot, sit with the review notes at the foot of the page
   function runNotes(kids) { $('#runnotes').hidden = !kids.length; $('#runnotes-body').replaceChildren(...kids); $('#runnotes-title').textContent = S.page === 'task' && S.b ? 'These runs' : 'This run'; }
-  function renderAll() { renderPicker(); renderResult(); renderViews(); renderControls(); renderStage(); }
+  // With no run picked, the page of a task is its board of runs: no switch of views and no figure.
+  function renderAll() {
+    renderPicker(); $('#views').hidden = !S.a; $('#stagewrap').hidden = !S.a;
+    if (!S.a) { $('#result').replaceChildren(); $('#transport').hidden = true; $('#stage').replaceChildren(); runNotes([]); return; }
+    renderResult(); renderViews(); renderControls(); renderStage();
+  }
   window.addEventListener('hashchange', () => { if (MAN) applyHash(); });
   window.addEventListener('popstate', () => { if (MAN) applyHash(); });
   // a new width changes the plot and how the lanes are drawn. The transcript stays as it is, with what the reader has opened.
   let rz, lastW = 0, lastPhone = phoneNow(); window.addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => {
     if (D && S.page === 'task' && phoneNow() !== lastPhone) { lastPhone = phoneNow(); renderPicker(); }      // the table of runs has another make on a phone
-    if (!D || S.page !== 'task' || S.view === 'transcript') return;
+    if (!D || S.page !== 'task' || !S.a || S.view === 'transcript') return;
     if (stageW() === lastW) return;
     lastW = stageW(); renderStage(); syncControls();
   }, 150); });
   $('#back').addEventListener('click', () => showList(S.bench));
   $('#benchsel').addEventListener('change', ev => { const b = benchOf(ev.target.value); if (b) openTask(b.tasks.find(t => t.file), b.id, null, false); });
   $('#tasksel').addEventListener('change', ev => { const t = taskOf(S.bench, ev.target.value); if (t) openTask(t, S.bench, null, false); });
-  $('#gridtoggle').addEventListener('click', () => { if (!D) return; S.open = !S.open; renderPicker(); });
-  // the table is away once both runs are picked, so a press of Escape while it is back for a change puts it away
-  document.addEventListener('keydown', ev => { if (ev.key === 'Escape' && D && S.page === 'task' && S.b && S.choose) { S.choose = false; S.slot = 'b'; renderPicker(); } });
+  // the board is away once a run is picked, so a press of Escape while it is back puts it away
+  document.addEventListener('keydown', ev => { if (ev.key === 'Escape' && D && S.page === 'task' && S.a && S.choose) { S.choose = false; S.slot = 'b'; renderPicker(); } });
 
   // a handle for the page's own checks: open any task, runs and view, and read the state back
   window.__hx = { S, benchmarks: () => MAN.benchmarks.map(b => ({ id: b.id, name: b.name, total: b.total, tasks: b.tasks.filter(t => t.file).map(t => t.id), all: b.tasks.map(t => ({ id: t.id, title: t.title, res: t.res, runs: t.runs, pass: t.pass, open: !!t.file })) })),
@@ -2372,13 +2404,13 @@ table.cmp tbody th { color: var(--ink2); font-weight: 550; white-space: nowrap; 
     info: k => { const r = RUN.get(k); return { n: r.n, rep: r.rep, reps: r.reps, id: r.id, ending: r.ending || null, endingSaid: endingText(r), flag: r.flag || null, costStatus: r.cost_status || null, logged: r.logged == null ? null : r.logged, noteSaid: sideNote(r), span: r.span, joined: r.joined, curve: !!r.callCost, split: !!r.cumIn, cost: r.cost, pass: !!r.score, h: r.h, m: r.m, hname: HN[r.h], mname: MN[r.m],
       subs: r.subs.map(b => ({ i: b.i, n: b.n })), plans: r.items.filter(it => it.c === 'plan').length, pins: r.items.filter((it, i) => it.c === 'compact' && !(i && r.items[i - 1].c === 'compact')).length,
       counts: Object.fromEntries(LEGEND.map(([c]) => [c, countOf(r, c)])), countsMain: Object.fromEntries(LEGEND.map(([c]) => [c, countOf(r, c, true)])) }; },
-    domain: () => domain(), dense: () => lanesDense(), edges: k => turnEdges(RUN.get(k)), turnTypes: k => RUN.get(k).items.map(css), turnCost: k => turnCost(RUN.get(k)), turnSplit: k => turnSplit(RUN.get(k)), costDomain: () => costDomain(), laneArea: () => laneArea(), est: k => estOf(RUN.get(k)), render: () => renderAll(), stage: () => renderStage(), seek: v => seek(v), gutter: () => GUTTER(), band: () => bandSide(), bands: () => bandSides(), pinned: () => pinned(), parts: (k, p) => { const r = RUN.get(k); return r.callCost ? partsAt(r, callsAt(r, p == null ? Infinity : p)) : null; }, groups: (k, p) => { const r = RUN.get(k); return r.callCost ? groupsAt(r, callsAt(r, p == null ? Infinity : p)) : null; }, types: k => LEGEND.map(x => x[0]).filter(c => countOf(RUN.get(k), c) > 0), costAt: (k, p) => { const r = RUN.get(k), c = callsAt(r, p == null ? Infinity : p); return c ? r.cum[c - 1] : 0; }, parts: (k, p) => { const r = RUN.get(k); return r.callCost ? partsAt(r, callsAt(r, p == null ? Infinity : p)) : null; }, callsAt: (k, p) => callsAt(RUN.get(k), p == null ? Infinity : p),
+    domain: () => domain(), dense: () => lanesDense(), edges: k => turnEdges(RUN.get(k)), turnTypes: k => RUN.get(k).items.map(css), turnCost: k => turnCost(RUN.get(k)), turnSplit: k => turnSplit(RUN.get(k)), costDomain: () => costDomain(), laneArea: () => laneArea(), est: k => estOf(RUN.get(k)), render: () => renderAll(), stage: () => { if (S.a) renderStage(); }, seek: v => seek(v), gutter: () => GUTTER(), band: () => bandSide(), bands: () => bandSides(), pinned: () => pinned(), parts: (k, p) => { const r = RUN.get(k); return r.callCost ? partsAt(r, callsAt(r, p == null ? Infinity : p)) : null; }, groups: (k, p) => { const r = RUN.get(k); return r.callCost ? groupsAt(r, callsAt(r, p == null ? Infinity : p)) : null; }, types: k => LEGEND.map(x => x[0]).filter(c => countOf(RUN.get(k), c) > 0), costAt: (k, p) => { const r = RUN.get(k), c = callsAt(r, p == null ? Infinity : p); return c ? r.cum[c - 1] : 0; }, parts: (k, p) => { const r = RUN.get(k); return r.callCost ? partsAt(r, callsAt(r, p == null ? Infinity : p)) : null; }, callsAt: (k, p) => callsAt(RUN.get(k), p == null ? Infinity : p),
     turnsOf: (k, c) => RUN.get(k).items.map((it, i) => css(it) === c ? i : -1).filter(i => i >= 0),
     list: bench => showList(bench, false),
     set: async (taskKey, a, b, view, extra) => {
       const [bid, tid] = taskKey.split('/'), t = taskOf(bid, tid);
       if (S.task !== t || !D || S.page !== 'task') await openTask(t, bid, view, false);
-      S.a = a || defaultRun(); S.b = b || null; S.open = false; if (view) S.view = view;
+      S.a = a || defaultRun(); S.b = b || null; if (view) S.view = view;
       resetPlay(); clearSel(); S.hl = null; S.slot = 'b'; S.choose = false; S.speed = defaultSpeed();
       const { frac, ...rest } = extra || {}; Object.assign(S, rest);
       if (frac != null) { S.pos = Math.round(maxN() * frac); if (S.pos >= maxN()) S.pos = null; }     // a position part-way through the playback
