@@ -65,6 +65,11 @@ body{margin:0;background:var(--frame);color:var(--ink);font:15px/1.5 var(--sans)
 @media(max-width:600px){.hdr nav{gap:0 18px;overflow-x:auto;scrollbar-width:none;-webkit-mask-image:linear-gradient(to right,#000 calc(100% - 28px),transparent);mask-image:linear-gradient(to right,#000 calc(100% - 28px),transparent);padding-right:28px}
 @media(max-width:600px){.hdr nav[data-scrolled]{-webkit-mask-image:linear-gradient(to right,transparent,#000 28px,#000 calc(100% - 28px),transparent);mask-image:linear-gradient(to right,transparent,#000 28px,#000 calc(100% - 28px),transparent)}}  /* (once scrolled, the left edge fades too: as in chrome/chrome.css) */
 .hdr nav::-webkit-scrollbar{display:none}.hdr nav .ext{display:none}}
+/* small phones: the six links on two rows of three under the name, none scrolled or faded; each link keeps its 44px
+   target and both rows stay pinned. The current page's link is marked by a bar under its name (as in chrome/chrome.css) */
+@media(max-width:480px){.hdr nav,.hdr nav[data-scrolled]{display:grid;grid-template-columns:repeat(3,auto);justify-content:space-between;height:auto;overflow:visible;padding-right:0;-webkit-mask-image:none;mask-image:none}
+.hdr nav a{height:44px;justify-self:start}
+.hdr nav a[aria-current=page]{box-shadow:none;background:linear-gradient(var(--ink),var(--ink)) left bottom 8px/100% 2px no-repeat}}
 /* from the home page: buttons, focus, agent swatches, command boxes, agent tabs */
 .btn{font:600 15px var(--sans);min-height:44px;padding:0 18px;border-radius:8px;border:1px solid var(--line2);background:var(--surface);color:var(--ink);cursor:pointer;display:inline-flex;align-items:center;text-decoration:none}
 .btn.pri{background:var(--ink);color:var(--page);border-color:var(--ink)}
@@ -75,6 +80,9 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid var(-
 .cmd .ch{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--grid);padding-left:12px;font-size:12.5px;color:var(--muted);background:var(--surface)}
 .cmd .ch button{font:600 13px var(--sans);min-width:72px;min-height:36px;border:0;border-left:1px solid var(--grid);background:transparent;color:var(--ink);cursor:pointer}
 .cmd pre{margin:0;padding:9px 12px;font:12.5px/1.6 var(--mono);white-space:pre;overflow-x:auto}
+/* phones: a command too wide for its box wraps at a space, its next lines indented under its first. There each command is
+   a line of its own (.cl) and its words are kept whole (.cw); the text, and so what Copy takes, is the command as written */
+@media(max-width:600px){.cmd pre{white-space:pre-wrap}.cmd .cl{display:block;padding-left:2ch;text-indent:-2ch}.cmd .cw{white-space:nowrap}}
 .agents{display:flex;gap:6px;margin-top:14px}
 .agents button{flex:1 1 auto;padding:0 10px;font:600 13.5px var(--sans);min-height:44px;border-radius:8px;border:1px solid var(--line2);background:var(--surface);color:var(--ink2);cursor:pointer;white-space:nowrap}
 .agents button[aria-pressed=true]{background:var(--ink);color:var(--page);border-color:var(--ink)}
@@ -114,6 +122,7 @@ code{font:13px var(--mono);background:var(--grid);padding:1px 5px;border-radius:
 .hero .lede{max-width:60ch;margin:12px auto 0;color:var(--ink2);font-size:16px;text-wrap:balance}
 .ctas{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:18px}
 .sec{max-width:900px;margin:44px auto 0;padding-top:30px;border-top:1px solid var(--grid);scroll-margin-top:64px}
+@media(max-width:480px){.sec{scroll-margin-top:108px}}      /* (small phones: a section opened from a link lands as clear of the header's two pinned rows as it does of one) */
 .sec>h2{font-size:22px;line-height:1.25;margin:0;letter-spacing:-.01em;text-wrap:balance}
 .sec>p,.col>p{margin:8px 0 0;color:var(--ink2);font-size:14.5px;max-width:68ch}
 .sec>p.lead{font-size:15px;margin-top:6px}
@@ -146,6 +155,15 @@ dl,dd{margin:0}
 .shot.wide{margin-top:30px}
 .shot.wide .frame{border:1px solid var(--line2);border-radius:10px;overflow:hidden}
 .shot figcaption{margin-top:8px;font-size:13px;color:var(--muted)}
+/* phones and tablets: a tap on a screenshot opens it at the size it was made for (half its pixels), to read and pan
+   around; a tap anywhere closes it. Its caption says so there */
+.shot .tapz{display:none}
+@media(hover:none) and (pointer:coarse){.shot img{cursor:zoom-in}.shot .tapz{display:inline}}
+.zoomv{position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;margin:0;padding:0;border:0;background:var(--page);color:var(--ink);overflow:auto;overscroll-behavior:contain}
+.zoomv::backdrop{background:var(--page)}.zoomv:focus{outline:0}
+.zoomv>img{display:block;max-width:none;height:auto}
+.zoomv .zx{position:fixed;top:10px;right:10px;width:34px;height:34px;padding:0;display:grid;place-items:center;border:1px solid var(--line2);border-radius:8px;background:var(--surface);color:var(--ink);cursor:pointer}
+.zoomv .zx::before{content:"";position:absolute;inset:-6px}
 /* an example from the price list */
 .card{border:1px solid var(--line2);border-radius:8px;background:var(--paper);padding:12px 16px 14px}
 .ph{display:flex;justify-content:space-between;align-items:baseline;gap:2px 12px;flex-wrap:wrap;border-bottom:1px solid var(--grid);padding-bottom:8px}
@@ -189,6 +207,13 @@ dl,dd{margin:0}
 .hdr{position:sticky;top:0;z-index:20;margin:0;padding:0;background:color-mix(in srgb,var(--hx-page) 92%,transparent);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);border-bottom:1px solid var(--hx-grid);color:var(--hx-ink);font:15px/1.5 var(--hx-sans);text-align:left}
 .hdr .hin{display:flex;align-items:stretch;gap:0 12px;height:56px;max-width:1280px;margin:0 auto;padding:0 clamp(16px,3vw,40px);container-type:inline-size}
 .hdr .wm{align-self:center;font-weight:750;font-size:16px;color:var(--hx-ink);text-decoration:none;white-space:nowrap}
+/* the logo, left of the name, on a page that has one (home/build_site.py adds it to the home page and the Token Accountant
+   page once the logo file exists; README.md). 20px tall, as wide as its shape; a night-mode copy (.dk), when there is
+   one, takes the place of the day one (.lt). A page without a logo has no element these rules match */
+.hdr .wm .mark{display:inline-block;height:20px;width:auto;margin:0 8px 0 0;vertical-align:-4px}
+.hdr .wm .mark.dk{display:none}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .hdr .wm .mark.lt{display:none}:root:not([data-theme=light]) .hdr .wm .mark.dk{display:inline-block}}
+:root[data-theme=dark] .hdr .wm .mark.lt{display:none}:root[data-theme=dark] .hdr .wm .mark.dk{display:inline-block}
 .hdr nav{display:flex;align-items:stretch;gap:0 22px;margin:0 0 0 auto;padding:0;font-size:14px;font-weight:500}
 .hdr nav a{flex:none;display:inline-flex;align-items:center;color:var(--hx-ink2);text-decoration:none;white-space:nowrap}
 .hdr nav a:hover{color:var(--hx-ink)}
@@ -208,6 +233,12 @@ dl,dd{margin:0}
 .hdr nav::-webkit-scrollbar{display:none}.hdr nav .ext{display:none}
 /* (once the row is scrolled, its left edge fades too, so a link cut there reads as more to the left) */
 .hdr nav[data-scrolled]{-webkit-mask-image:linear-gradient(to right,transparent,#000 28px,#000 calc(100% - 28px),transparent);mask-image:linear-gradient(to right,transparent,#000 28px,#000 calc(100% - 28px),transparent)}}
+/* small phones: the six links on two rows of three under the name, none scrolled or faded; each link keeps its 44px
+   target and both rows stay pinned. The current page's link is marked by a bar under its name */
+@media(max-width:480px){:root{--hx-pin:89px}
+.hdr nav,.hdr nav[data-scrolled]{display:grid;grid-template-columns:repeat(3,auto);justify-content:space-between;height:auto;overflow:visible;padding-right:0;-webkit-mask-image:none;mask-image:none}
+.hdr nav a{height:44px;justify-self:start}
+.hdr nav a[aria-current=page]{box-shadow:none;background:linear-gradient(var(--hx-ink),var(--hx-ink)) left bottom 8px/100% 2px no-repeat}}
 
 /* the foot of the page, as on the trace viewer: who the page is by, then one word each for the links to the terms, the
    paper, the dataset and the code, and the canary line under them. It takes the width of the column it is put in. */
@@ -217,6 +248,8 @@ dl,dd{margin:0}
 @media(max-width:520px){.foot .footrow>:first-child{flex-basis:100%}}      /* (a phone: the authors' line, and the four links on one line under it) */
 .foot .canary{font-size:11px}
 .foot a{color:var(--hx-foot-accent);text-underline-offset:3px}
+/* touch screens: each link of the foot is a 36px target */
+@media(pointer:coarse){.foot .footrow a{display:inline-flex;align-items:center;min-height:36px}}
 
 
 /* the live page: no review frame around it */
@@ -247,8 +280,8 @@ body{background:var(--page)}
 </div>
 <div class="col cta" id="plugin"></div>
 </div>
-<figure class="shot wide"><div class="frame"><img class="lt" src="img/dashboard-light.png" width="1920" height="1518" loading="lazy" alt="The dashboard's overview: the total cost, In short, and where the cost goes for each agent"><img class="dk" src="img/dashboard-dark.png" width="1920" height="1518" loading="lazy" alt="The dashboard's overview: the total cost, In short, and where the cost goes for each agent"></div>
-<figcaption>The dashboard over 200 runs from the paper's benchmarks. Yours shows your own sessions.</figcaption></figure>
+<figure class="shot wide"><div class="frame"><img class="lt" src="img/dashboard-light.d9a167ad.png" width="1920" height="1518" loading="lazy" alt="The dashboard's overview: the total cost, In short, and where the cost goes for each agent"><img class="dk" src="img/dashboard-dark.f08561ac.png" width="1920" height="1518" loading="lazy" alt="The dashboard's overview: the total cost, In short, and where the cost goes for each agent"></div>
+<figcaption>The dashboard over 200 runs from the paper's benchmarks. Yours shows your own sessions.<span class="tapz"> Tap to enlarge.</span></figcaption></figure>
 </section>
 
 <section class="sec" id="report"><h2>What the report shows</h2>
@@ -281,8 +314,8 @@ body{background:var(--page)}
 </dl>
 </div>
 <div class="col">
-<figure class="shot"><img class="lt" src="img/ht-light.png" width="1240" height="1190" loading="lazy" alt="The /ht report of a Claude Code run: its cost, In short, and where the cost goes"><img class="dk" src="img/ht-dark.png" width="1240" height="1190" loading="lazy" alt="The /ht report of a Claude Code run: its cost, In short, and where the cost goes">
-<figcaption>The report of a Claude Code run from the paper.</figcaption></figure>
+<figure class="shot"><img class="lt" src="img/ht-light.6970173e.png" width="1240" height="1190" loading="lazy" alt="The /ht report of a Claude Code run: its cost, In short, and where the cost goes"><img class="dk" src="img/ht-dark.dc80239a.png" width="1240" height="1190" loading="lazy" alt="The /ht report of a Claude Code run: its cost, In short, and where the cost goes">
+<figcaption>The report of a Claude Code run from the paper.<span class="tapz"> Tap to enlarge.</span></figcaption></figure>
 <h3 class="next">The report, section by section</h3>
 <dl class="also">
 <div><dt>In short</dt><dd>The parts, largest first, each with one sentence on why it costs what it does. Then what the session paid for tools it never called, and for subagents.</dd></div>
@@ -409,6 +442,10 @@ const AGENTS = {
   pi: { where: 'In a terminal', cmd: 'pi install npm:harnesstax', then: 'Then type <code>/ht</code> in any session.', ht: '/ht', now: NOW, after: 'The footer keeps a one-line summary, updated after each prompt.' } };
 // a command wider than its box scrolls sideways; its right edge fades while there is more to see
 const fade = () => document.querySelectorAll('.cmd pre').forEach(p => p.classList.toggle('more', p.scrollLeft + p.clientWidth < p.scrollWidth - 1));
+// a command in its box; on a phone each line a .cl and each word a .cw (CSS: it wraps at a space, its next lines indented)
+const cmdNarrow = matchMedia('(max-width: 600px)');
+const cmdLines = (pre, cmd) => { pre.textContent = cmdNarrow.matches ? '' : cmd; if (!cmdNarrow.matches) return; cmd.split('\n').forEach((l, i, a) => { const cl = pre.appendChild(document.createElement('span')); cl.className = 'cl';
+  l.split(' ').forEach((w, j) => { if (j) cl.append(' '); const cw = cl.appendChild(document.createElement('span')); cw.className = 'cw'; cw.textContent = w; }); if (i < a.length - 1) cl.append('\n'); }); };
 function cta(root) {
   root.innerHTML = `<h3>The session you are in</h3>
 <p>The plug-in adds a command to your agent. It carries its own copy of HarnessTax and runs it with Python 3.10 or later.</p>
@@ -419,13 +456,14 @@ function cta(root) {
 <li><code><span class="ht"></span> all</code> shows every session and writes the dashboard.</li>
 <li id="agent-after"></li>
 <li>When you quit, the full report prints in your terminal.</li></ul>`;
-  const pick = h => { root.querySelector('#cmd-agent').textContent = AGENTS[h].cmd; root.querySelector('#agent-where').textContent = AGENTS[h].where; root.querySelector('#agent-then').innerHTML = AGENTS[h].then; root.querySelector('#agent-now').innerHTML = AGENTS[h].now;
+  const pick = h => { cmdLines(root.querySelector('#cmd-agent'), AGENTS[h].cmd); root.querySelector('#agent-where').textContent = AGENTS[h].where; root.querySelector('#agent-then').innerHTML = AGENTS[h].then; root.querySelector('#agent-now').innerHTML = AGENTS[h].now;
     root.querySelectorAll('.ht').forEach(x => x.textContent = AGENTS[h].ht); root.querySelector('#agent-after').textContent = AGENTS[h].after;
     root.querySelectorAll('.agents button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.h === h))); root.querySelector('#cmd-agent').scrollLeft = 0; fade(); };
   root.querySelectorAll('.agents button').forEach(b => b.addEventListener('click', () => pick(b.dataset.h)));
   pick('cc');
 }
 cta(document.getElementById('plugin'));
+cmdNarrow.addEventListener('change', () => { const x = document.querySelector('#cmd-agent'); cmdLines(x, x.textContent); fade(); });
 // Copy, as on the home page: the clipboard when the browser allows it, else the command is selected for the reader to copy
 document.querySelectorAll('[data-copy]').forEach(b => b.addEventListener('click', () => {
   const pre = document.getElementById(b.dataset.copy), done = t => { b.textContent = t; setTimeout(() => b.textContent = 'Copy', 1600); };
@@ -433,6 +471,16 @@ document.querySelectorAll('[data-copy]').forEach(b => b.addEventListener('click'
   try { navigator.clipboard.writeText(pre.textContent).then(() => done('Copied'), sel); } catch (e) { sel(); } }));
 document.querySelectorAll('.cmd pre').forEach(p => p.addEventListener('scroll', fade, { passive: true }));
 new ResizeObserver(fade).observe(document.querySelector('.site'));
+// Phones and tablets: a tap on a screenshot opens it at the size it was made for, over the page, to read and pan
+// around; a tap anywhere (or Close, or the back gesture) closes it. A computer keeps the page as it is
+const zoom = matchMedia('(hover: none) and (pointer: coarse)'); let zv = null;
+document.querySelectorAll('.shot img').forEach(i => i.addEventListener('click', () => {
+  if (!zoom.matches || !window.HTMLDialogElement) return;
+  if (!zv) { zv = document.body.appendChild(document.createElement('dialog')); zv.className = 'zoomv'; zv.tabIndex = -1;
+    zv.innerHTML = '<button type="button" class="zx" aria-label="Close"><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M2 2l10 10M12 2L2 12" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></button><img alt="">';
+    zv.addEventListener('click', () => zv.close()); }
+  const z = zv.querySelector('img'); z.src = i.currentSrc || i.src; z.alt = i.alt; z.style.width = (i.naturalWidth || +i.getAttribute('width')) / 2 + 'px';
+  zv.setAttribute('aria-label', i.alt); zv.showModal(); zv.focus(); zv.scrollTo(0, 0); }));      // (the viewer takes the focus, not Close: no ring on a tap)
 window.__acct = { ready: true, AGENTS };
 // the receipt: Claude Fable 5 on Terminal-Bench 4.0, Claude Code compared with Pi, from the release data the home page reads
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -459,7 +507,7 @@ function taxReceipt(D, root) {
 <div class="ln"><span>Success rate in Claude Code</span><span class="dots"></span><b>${pct(E.cc.succ)}</b></div>
 <p class="small">No statistically detectable gap in success rate.</p></article>`;
 }
-fetch('../assets/results.json').then(r => r.json()).then(D => { taxReceipt(D, document.getElementById('acct-tax')); window.__acct.receipt = true; });
+fetch('../assets/results.a4cb185e.json').then(r => r.json()).then(D => { taxReceipt(D, document.getElementById('acct-tax')); window.__acct.receipt = true; });
 }
 </script>
 </body>

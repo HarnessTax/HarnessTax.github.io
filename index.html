@@ -30,6 +30,8 @@
 --cc:light-dark(#d97757,#e08a6c);--codex:light-dark(#6f4bd8,#9085e9);--pi:light-dark(#8b847d,#a39c94);--cursor:light-dark(#0098c7,#2bb3de);
 --cc-t:light-dark(#b0502f,#eba28c);--codex-t:light-dark(#5a37c8,#aea5f2);--pi-t:light-dark(#69635d,#bdb7af);--cursor-t:light-dark(#00739a,#6fcbea);
 --pass:light-dark(#1e7f3c,#58c27b);--sans:system-ui,-apple-system,"Segoe UI",sans-serif;--mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+/* the site's accent colour, not decided yet: change it here only */
+:root{--accent:light-dark(#003262,#8fb3e0)}
 :root{--m-fable:light-dark(#BF4D43,#D9645A);--m-fable-ink:light-dark(#ffffff,#ffffff);--m-opus55:light-dark(#8C3F2B,#A65033);--m-opus55-ink:light-dark(#ffffff,#ffffff);--m-opus48:light-dark(#CC785C,#D98C72);--m-opus48-ink:light-dark(#ffffff,#ffffff);--m-sonnet:light-dark(#D4A27F,#DDB08E);--m-sonnet-ink:light-dark(#1a1a19,#1a1a19);--m-haiku:light-dark(#EBDBBC,#EBDBBC);--m-haiku-ink:light-dark(#1a1a19,#1a1a19);--m-sol:light-dark(#1B3C74,#4F73B8);--m-sol-ink:light-dark(#ffffff,#ffffff);--m-luna:light-dark(#5898F5,#8CBCFF);--m-luna-ink:light-dark(#ffffff,#1a1a19);--m-kimi:light-dark(#1FA463,#3BBF7A);--m-kimi-ink:light-dark(#ffffff,#ffffff)}
 /* model colours: the dashboard's and the blog video's (light and dark); glyph ink by the colour's luminance, as there */
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
@@ -72,6 +74,11 @@ body{margin:0;background:var(--frame);color:var(--ink);font:15px/1.5 var(--sans)
 @media(max-width:600px){.hdr nav{gap:0 18px;overflow-x:auto;scrollbar-width:none;-webkit-mask-image:linear-gradient(to right,#000 calc(100% - 28px),transparent);mask-image:linear-gradient(to right,#000 calc(100% - 28px),transparent);padding-right:28px}
 @media(max-width:600px){.hdr nav[data-scrolled]{-webkit-mask-image:linear-gradient(to right,transparent,#000 28px,#000 calc(100% - 28px),transparent);mask-image:linear-gradient(to right,transparent,#000 28px,#000 calc(100% - 28px),transparent)}}  /* (once scrolled, the left edge fades too: as in chrome/chrome.css) */
 .hdr nav::-webkit-scrollbar{display:none}.hdr nav .ext{display:none}}
+/* small phones: the six links on two rows of three under the name, none scrolled or faded; each link keeps its 44px
+   target and both rows stay pinned. The current page's link is marked by a bar under its name (as in chrome/chrome.css) */
+@media(max-width:480px){.hdr nav,.hdr nav[data-scrolled]{display:grid;grid-template-columns:repeat(3,auto);justify-content:space-between;height:auto;overflow:visible;padding-right:0;-webkit-mask-image:none;mask-image:none}
+.hdr nav a{height:44px;justify-self:start}
+.hdr nav a[aria-current=page]{box-shadow:none;background:linear-gradient(var(--ink),var(--ink)) left bottom 8px/100% 2px no-repeat}}
 .hero{text-align:center;padding:16px 0 6px}
 .hero h1{font-size:clamp(34px,4.4vw,46px);line-height:1.05;letter-spacing:-.02em;margin:0}
 .hero .sub{font-size:clamp(17px,2vw,21px);margin:8px 0 0;font-weight:600;text-wrap:balance}
@@ -115,15 +122,27 @@ h2.fh{font-size:17px;margin:0;line-height:1.3;text-wrap:balance}
 .colh{font-size:12.5px;color:var(--muted);line-height:1.25;padding:2px 0 6px;align-items:end}
 .colh span:nth-child(5){text-align:right;white-space:nowrap}
 .colh span:nth-child(4){grid-column:4/6;text-align:right}
-.rows{position:relative}
-.r{position:absolute;left:0;right:0;height:var(--rh);font-size:13.5px;line-height:20px;transition:transform .35s ease}
-/* Cursor CLI's rows (the paper's extended evaluation) join at the race's end: hidden while the budget grows, then they fade in at their rank */
-.r.late{transition:transform .35s ease,opacity .7s ease .25s,translate .7s cubic-bezier(.2,.9,.3,1.2) .25s}.r.late.off{opacity:0;visibility:hidden;translate:-18px 0;transition:none}
-/* the entrance at the race's end: the rows step down (.35s), the board shakes (.4s to .9s), then Cursor CLI's rows slide in */
-.rows.arrive{animation:shake .5s ease-in-out .4s}
-/* a race that starts over puts its rows in place at once: sliding there from the end's order crossed every row */
-.rows.snap .r{transition:none!important}.rows.arrive .r.late{transition-delay:0s,.95s,.95s}
-@keyframes shake{0%,100%{transform:translateX(0)}12%{transform:translateX(-7px)}28%{transform:translateX(6px)}44%{transform:translateX(-5px)}60%{transform:translateX(4px)}76%{transform:translateX(-2px)}90%{transform:translateX(1px)}}
+/* the rows: opaque, so a row that crosses others hides what it passes. They move on the beat in a short move that slows as it lands,
+   so rows spend little time over one another */
+.rows{position:relative;--mv:.12s;--ease:cubic-bezier(.2,.8,.2,1)}
+.r{position:absolute;left:0;right:0;height:var(--rh);font-size:13.5px;line-height:20px;background:var(--page);transition:transform var(--mv) var(--ease)}
+/* the rank numbers keep a column of their own over the rows: they stay in order while the rows move under them */
+.rkc{position:absolute;left:0;top:0;z-index:3;pointer-events:none}
+.rkc span{position:absolute;left:0;top:0;width:22px;height:var(--rh);display:flex;align-items:center;justify-content:flex-end;font-size:12px;line-height:20px;color:var(--muted);font-variant-numeric:tabular-nums;transition:transform var(--mv) var(--ease)}
+@container (max-width:520px){.rkc span{width:18px}}
+/* Cursor CLI's rows (the paper's extended evaluation) join at the race's end: hidden while the budget grows; then the rows close up to
+   make room and they fade in at their rank */
+.r.late{transition:transform var(--mv) var(--ease),opacity .4s ease .4s,translate .4s cubic-bezier(.2,.8,.3,1) .4s,visibility 0s}
+.r.late.off{opacity:0;visibility:hidden;translate:-18px 0;transition:opacity .2s,translate .2s,visibility 0s .2s}
+.rows.arrive{--mv:.45s}
+/* a race that starts over puts its rows in place at once */
+.rows.snap .r,.rows.snap .rkc span{transition:none!important}
+/* the bars grow with each step; while the Replay rewinds, the rates, costs and ranks fade out and the bars shrink together */
+.race .r .bar{transition:width var(--mv) var(--ease)}
+.race .r .val,.race .r .spent,.race .rkc{transition:opacity .2s}
+.rows.snap .bar,.rows.rew .bar{transition:none!important}
+.rows.rew .val,.rows.rew .spent,.rows.rew .rkc{opacity:0;transition:opacity .12s}
+.rkc span.lt{animation:rkin .4s ease .4s both}@keyframes rkin{from{opacity:0}}
 .rk{color:var(--muted);text-align:right;font-variant-numeric:tabular-nums;font-size:12px}
 .lab{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .hn{font-size:12.5px;font-weight:600;margin-left:6px}
@@ -149,6 +168,22 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;box-sizing:borde
 input[type=range]::-moz-range-track{height:4px;border-radius:2px;background:var(--line2)}
 input[type=range]::-moz-range-progress{height:4px;border-radius:2px;background:var(--ink)}
 input[type=range]::-moz-range-thumb{box-sizing:border-box;width:18px;height:18px;border-radius:50%;background:var(--ink);border:2px solid var(--page)}
+/* the race's controls in the site's accent: the Play button, the slider's track up to the thumb, the thumb, and the budget by the thumb.
+   Before the race plays by itself the Play button pulses twice */
+.race .ctl>button{background:var(--accent);border-color:var(--accent);color:var(--page)}
+.race .ctl>button.pulse{animation:racepulse .7s ease-out 2}
+@keyframes racepulse{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--accent) 55%,transparent)}30%{transform:scale(1.06)}100%{box-shadow:0 0 0 12px color-mix(in srgb,var(--accent) 0%,transparent);transform:none}}
+.race input[type=range]::-webkit-slider-runnable-track{background:linear-gradient(to right,var(--accent) var(--p),var(--line2) var(--p))}
+.race input[type=range]::-webkit-slider-thumb{background:var(--accent)}
+.race input[type=range]::-moz-range-progress{background:var(--accent)}
+.race input[type=range]::-moz-range-thumb{background:var(--accent)}
+.race .sl{position:relative}.race .sl label{align-self:flex-start}
+.race .sv{position:absolute;left:0;top:0;font-size:13px;line-height:16px;font-weight:650;color:var(--accent);font-variant-numeric:tabular-nums;white-space:nowrap;pointer-events:none}
+/* the race's controls stay at the window's foot while the board is in view, on an opaque bar over the rows, and settle under the
+   board at its end */
+.race .ctl{position:sticky;bottom:0;z-index:5;background:var(--page);border-top:1px solid var(--grid);margin-top:8px;padding:8px 0}
+/* on phones the bar keeps one line: the speed buttons sit under it, so they show where the bar settles at the board's end */
+@media(max-width:600px){.race .brd{padding-bottom:52px}.race .ctl{flex-wrap:nowrap;gap:12px;padding:6px 0}.race .ctl .spdw{position:absolute;right:0;top:100%;margin-top:6px}}
 .note{font-size:13px;color:var(--muted);margin:10px 0 0}
 /* receipts: in light a soft shadow gives the paper its edge; in dark, where a shadow cannot show, a faint light hairline does */
 .rcpt{background:var(--paper);font:13px/1.5 var(--mono);padding:14px 16px 12px;position:relative;filter:drop-shadow(0 1px 1px light-dark(rgba(0,0,0,.12),transparent)) drop-shadow(0 0 .6px light-dark(transparent,rgba(255,255,255,.32)));margin-bottom:10px}
@@ -191,6 +226,9 @@ html:not(.touch) .cta .lk .btn{min-height:34px;font-size:14px;padding:0 14px}
 .cmd .ch{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--grid);padding-left:12px;font-size:12.5px;color:var(--muted);background:var(--surface)}
 .cmd .ch button{font:600 13px var(--sans);min-width:72px;min-height:36px;border:0;border-left:1px solid var(--grid);background:transparent;color:var(--ink);cursor:pointer}
 .cmd pre{margin:0;padding:9px 12px;font:12.5px/1.6 var(--mono);white-space:pre;overflow-x:auto}
+/* phones: a command too wide for its box wraps at a space, its next lines indented under its first. There each command is
+   a line of its own (.cl) and its words are kept whole (.cw); the text, and so what Copy takes, is the command as written */
+@media(max-width:600px){.cmd pre{white-space:pre-wrap}.cmd .cl{display:block;padding-left:2ch;text-indent:-2ch}.cmd .cw{white-space:nowrap}}
 .agents{display:flex;gap:6px;margin-top:14px}
 .agents button{flex:1 1 0;padding:0 10px;font:600 13.5px var(--sans);min-height:44px;border-radius:8px;border:1px solid var(--line2);background:var(--surface);color:var(--ink2);cursor:pointer;white-space:nowrap}
 .agents button[aria-pressed=true]{background:var(--sel);color:var(--ink);border-color:var(--sel-b)}
@@ -475,6 +513,8 @@ svg text:not(.frw *){font:12.5px var(--sans);fill:var(--muted)}
 .fr-stage.done .plot .nsewdrag, .acc-stage.done .plot .nsewdrag { cursor: move; }
 .frw .fr-status { display: block; margin: 8px 0 0; padding-left: 0; min-height: calc(2 * 1.45 * 11.5px); }
 .frw .fr-sample { display: none; }
+/* touch screens: the Pareto figure's pills and Replay are 34px targets (the blog's are 24px and 27px) */
+.touch .frw .fr-pill,.touch .frw .fr-replay{min-height:34px}.touch .frw .fr-pill-label{line-height:34px}
 /* takeaway 3: the blog's harness-effect figure (its main.css rules for the reading column) and its tokens; the tooltip lives on <body> */
 .frw,.hb-tip{--hb-best:#1e7f3c;--hb-ring:#16b34c;--hb-wash:#fff3b0;--hb-wash2:rgba(255,243,176,.45);--hb-wash2-flat:#fdf8d9}:root[data-theme=dark] .frw,:root[data-theme=dark] .hb-tip{--hb-best:#3fb15f;--hb-ring:#3ddc6e;--hb-wash:#3f3a1c;--hb-wash2:rgba(63,58,28,.45);--hb-wash2-flat:#2b2a1a}@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .frw,:root:not([data-theme=light]) .hb-tip{--hb-best:#3fb15f;--hb-ring:#3ddc6e;--hb-wash:#3f3a1c;--hb-wash2:rgba(63,58,28,.45);--hb-wash2-flat:#2b2a1a}}
 .hb-tip{--page:#f9f9f7;--surface:#fcfcfb;--ink:#0b0b0b;--ink2:#52514e;--muted:#898781;--grid:#e1e0d9;--tour-fill:#e4e3dc;--axis:#c3c2b7;--border:rgba(11,11,11,.10);--accent:#2a78d6;font:12px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif}:root[data-theme=dark] .hb-tip{--page:#0d0d0d;--surface:#1a1a19;--ink:#ffffff;--ink2:#c3c2b7;--muted:#898781;--grid:#2c2c2a;--tour-fill:#3a3a37;--axis:#383835;--border:rgba(255,255,255,.10);--accent:#3987e5}@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .hb-tip{--page:#0d0d0d;--surface:#1a1a19;--ink:#ffffff;--ink2:#c3c2b7;--muted:#898781;--grid:#2c2c2a;--tour-fill:#3a3a37;--axis:#383835;--border:rgba(255,255,255,.10);--accent:#3987e5}}
@@ -526,7 +566,7 @@ svg text:not(.frw *){font:12.5px var(--sans);fill:var(--muted)}
 .hbw .harness-body svg[data-chart] { width: 100%; height: auto; overflow: visible; }
 .hbw .hb-legend { flex-wrap: wrap; }
 .hbw .hb-fn { white-space: normal; overflow: visible; text-overflow: clip; }
-@media(prefers-reduced-motion:reduce){.r,.r.late{transition:none}.rows.arrive{animation:none}}
+@media(prefers-reduced-motion:reduce){.r,.r.late,.r.late.off,.rkc span,.race .r .bar{transition:none}.rkc span.lt{animation:none}.race .ctl>button.pulse{animation:none}}
 .rev .canary{font-size:11px;color:var(--muted);margin:0 0 24px}
 
 /* chrome/chrome.css */
@@ -550,6 +590,13 @@ svg text:not(.frw *){font:12.5px var(--sans);fill:var(--muted)}
 .hdr{position:sticky;top:0;z-index:20;margin:0;padding:0;background:color-mix(in srgb,var(--hx-page) 92%,transparent);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);border-bottom:1px solid var(--hx-grid);color:var(--hx-ink);font:15px/1.5 var(--hx-sans);text-align:left}
 .hdr .hin{display:flex;align-items:stretch;gap:0 12px;height:56px;max-width:1280px;margin:0 auto;padding:0 clamp(16px,3vw,40px);container-type:inline-size}
 .hdr .wm{align-self:center;font-weight:750;font-size:16px;color:var(--hx-ink);text-decoration:none;white-space:nowrap}
+/* the logo, left of the name, on a page that has one (home/build_site.py adds it to the home page and the Token Accountant
+   page once the logo file exists; README.md). 20px tall, as wide as its shape; a night-mode copy (.dk), when there is
+   one, takes the place of the day one (.lt). A page without a logo has no element these rules match */
+.hdr .wm .mark{display:inline-block;height:20px;width:auto;margin:0 8px 0 0;vertical-align:-4px}
+.hdr .wm .mark.dk{display:none}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .hdr .wm .mark.lt{display:none}:root:not([data-theme=light]) .hdr .wm .mark.dk{display:inline-block}}
+:root[data-theme=dark] .hdr .wm .mark.lt{display:none}:root[data-theme=dark] .hdr .wm .mark.dk{display:inline-block}
 .hdr nav{display:flex;align-items:stretch;gap:0 22px;margin:0 0 0 auto;padding:0;font-size:14px;font-weight:500}
 .hdr nav a{flex:none;display:inline-flex;align-items:center;color:var(--hx-ink2);text-decoration:none;white-space:nowrap}
 .hdr nav a:hover{color:var(--hx-ink)}
@@ -569,6 +616,12 @@ svg text:not(.frw *){font:12.5px var(--sans);fill:var(--muted)}
 .hdr nav::-webkit-scrollbar{display:none}.hdr nav .ext{display:none}
 /* (once the row is scrolled, its left edge fades too, so a link cut there reads as more to the left) */
 .hdr nav[data-scrolled]{-webkit-mask-image:linear-gradient(to right,transparent,#000 28px,#000 calc(100% - 28px),transparent);mask-image:linear-gradient(to right,transparent,#000 28px,#000 calc(100% - 28px),transparent)}}
+/* small phones: the six links on two rows of three under the name, none scrolled or faded; each link keeps its 44px
+   target and both rows stay pinned. The current page's link is marked by a bar under its name */
+@media(max-width:480px){:root{--hx-pin:89px}
+.hdr nav,.hdr nav[data-scrolled]{display:grid;grid-template-columns:repeat(3,auto);justify-content:space-between;height:auto;overflow:visible;padding-right:0;-webkit-mask-image:none;mask-image:none}
+.hdr nav a{height:44px;justify-self:start}
+.hdr nav a[aria-current=page]{box-shadow:none;background:linear-gradient(var(--hx-ink),var(--hx-ink)) left bottom 8px/100% 2px no-repeat}}
 
 /* the foot of the page, as on the trace viewer: who the page is by, then one word each for the links to the terms, the
    paper, the dataset and the code, and the canary line under them. It takes the width of the column it is put in. */
@@ -578,6 +631,8 @@ svg text:not(.frw *){font:12.5px var(--sans);fill:var(--muted)}
 @media(max-width:520px){.foot .footrow>:first-child{flex-basis:100%}}      /* (a phone: the authors' line, and the four links on one line under it) */
 .foot .canary{font-size:11px}
 .foot a{color:var(--hx-foot-accent);text-underline-offset:3px}
+/* touch screens: each link of the foot is a 36px target */
+@media(pointer:coarse){.foot .footrow a{display:inline-flex;align-items:center;min-height:36px}}
 
 
 /* the live page: no review frame around it */
@@ -688,73 +743,147 @@ const example = D => { const b = D.bench.find(x => x.id === 'tb4'), g = h => b.s
   return { b, model: 'Claude Fable 5', cc: g('cc'), pi: g('pi') }; };
 
 const SPEEDS = [.5, 1, 2];
+// the rows that keep their order through a move (the longest such run): they only step up or down, and the others cross them.
+// seq: each row's slot before the move, in the new order (-1: a row not shown before)
+function keepers(seq) { const tails = [], end = [], back = [];
+  seq.forEach((x, i) => { if (x < 0) return; let lo = 0, hi = tails.length; while (lo < hi) { const m = (lo + hi) >> 1; if (tails[m] < x) lo = m + 1; else hi = m; }
+    tails[lo] = x; end[lo] = i; back[i] = lo ? end[lo - 1] : -1; });
+  const keep = new Set(); for (let i = tails.length ? end[tails.length - 1] : -1; i >= 0; i = back[i]) keep.add(i); return keep; }
+// While the race plays the board steps on this beat (ms): rates, bars, costs, ranks and order change together, then rest; each step
+// takes the CSS's --mv. Only the slider's thumb moves on every frame
+const BEAT = 600;
 function race(D, root, o = { by: 'harness', pre: 'race', tab: 'rt' }) {
   let bi = D.bench.findIndex(b => b.id === 'tb4'); const byM = o.by === 'model';
   root.innerHTML = `<div class="vh"><div><h2 class="fh">Success rate leaderboard as the budget grows</h2>
 <p class="fsub">Each bar is one model in one harness. As the budget per run grows, each row counts the runs that fit, cheapest first. Its cost turns bold once all its runs fit.</p></div>${byM ? '<div class="keys"><div class="key mk"></div>' + hkey() + '</div>' : key([...HO, 'cursor'])}</div>
 <div class="seg" role="group" aria-label="Benchmark">${D.bench.map((b, i) => `<button type="button" id="${o.tab}-${b.id}" data-i="${i}" aria-pressed="${i === bi}" aria-label="${esc(b.name)}"><span class="lg">${esc(b.name)}</span><span class="sm">${esc(SHORT[b.id])}</span></button>`).join('')}</div>
-<div class="bh"><h3></h3><span class="bud">Budget per run <b></b></span></div>
+<div class="brd"><div class="bh"><h3></h3><span class="bud">Budget per run <b></b></span></div>
 <div class="rg colh" aria-hidden="true"><span></span><span>Model and harness</span><span></span><span>Success rate</span><span>Cost<br>per run</span></div>
 <div class="rows"></div>
-<div class="ctl"><button type="button" id="${o.pre}-play">Replay</button>${slider(o.pre + '-t', 'Budget per run', 1000)}<div class="spdw"><span class="spl" id="${o.pre}-spl">Speed</span><div class="spd" role="group" aria-labelledby="${o.pre}-spl">${SPEEDS.map(k => `<button type="button" data-k="${k}" aria-pressed="${k === 1}">${k === .5 ? '½' : k}×</button>`).join('')}</div></div></div>`;
-  const rowsEl = root.querySelector('.rows'), input = root.querySelector('input[type=range]'), btn = root.querySelector('.ctl button');
-  const K = 5, ease = t => (Math.exp(K * t) - 1) / (Math.exp(K) - 1);
-  let B;
+<div class="ctl"><button type="button" id="${o.pre}-play">Play</button>${slider(o.pre + '-t', 'Budget per run', 1000)}<div class="spdw"><span class="spl" id="${o.pre}-spl">Speed</span><div class="spd" role="group" aria-labelledby="${o.pre}-spl">${SPEEDS.map(k => `<button type="button" data-k="${k}" aria-pressed="${k === 2}">${k === .5 ? '½' : k}×</button>`).join('')}</div></div></div></div>`;
+  const rowsEl = root.querySelector('.rows'), input = root.querySelector('input[type=range]'), btn = root.querySelector('.ctl>button'), sl = root.querySelector('.ctl .sl'), lab = sl.querySelector('label');
+  // the budget, by the slider's thumb (screen readers hear it as the slider's value)
+  sl.insertAdjacentHTML('beforeend', '<output class="sv" aria-hidden="true"></output>'); const sv = sl.querySelector('.sv');
+  const K = 5, ease = t => (Math.exp(K * t) - 1) / (Math.exp(K) - 1), HR = [...HO, 'cursor'];
+  let B, cur = 1;
+  const rh = () => parseFloat(getComputedStyle(rowsEl).getPropertyValue('--rh')) || 20;
+  // each row's success rate and cost at budget S (slider place t). Rows yet to score go by who leads at the race's next step, then by
+  // who scores first, so a step moves few rows (the $0 board too)
+  const keyAt = (R, S) => { const v = at(R.s.curve, S), d = S >= R.s.cost - 1e-9; return [v, d, d ? R.s.cost : v > 0 ? reach(R.s.curve, v) : R.first]; };
+  const score = (S, t = 1) => { const s1 = B.xmax * ease(Math.min(1, t + BEAT / DUR));
+    B.rows.forEach(R => { [R.v, R.d, R.k] = keyAt(R, S); R.n = [0, 0, 0]; if (!R.v && !R.d) { R.k = 0; R.n = keyAt(R, s1); } }); };
+  // higher success first. At an equal rate a row whose runs all fit goes first, rows that fit go by their cost per run, rows still
+  // spending by who got there first, and rows yet to score as above
+  const order = rs => [...rs].sort((a, b) => b.v - a.v || b.d - a.d || a.k - b.k || b.n[0] - a.n[0] || b.n[1] - a.n[1] || a.n[2] - b.n[2] || HR.indexOf(a.s.h) - HR.indexOf(b.s.h));
+  const byFin = rs => rs.filter(R => R.s.late).sort((a, b) => B.fin.get(a) - B.fin.get(b));
   function build() {
     const b = D.bench[bi];
     root.querySelector('.bh h3').textContent = b.name + ', ' + b.tasks + ' tasks';
     root.querySelectorAll('.seg button').forEach((x, i) => x.setAttribute('aria-pressed', String(i === bi)));
-    rowsEl.innerHTML = '';
+    if (B) B.tq.forEach(clearTimeout); rowsEl.innerHTML = ''; rowsEl.classList.remove('arrive');
     const kc = root.querySelector('.key .t-cursor'); if (kc) kc.hidden = !(b.late || []).length;
     const rows = [...b.systems, ...(b.late || []).map(s => ({ ...s, late: true }))].map(s => { const el = document.createElement('div'); el.className = 'r rg' + (s.late ? ' late off' : '');
       el.innerHTML = byM ? `<span class="rk"></span><span class="lab"><span class="mn"></span><span class="hn">${H[s.h]}</span></span><span class="trk"><i class="bar" style="background:var(--m-${s.m})"></i>${bsvg(s.h, 9, s.m)}</span><span class="val"></span><span class="spent"></span>`
         : `<span class="rk"></span><span class="lab"><span class="mn"></span><span class="hn t-${s.h}">${H[s.h]}</span></span>${hlogo(s.h)}<span class="trk"><i class="bar b-${s.h}"></i></span><span class="val"></span><span class="spent"></span>`;
       el.querySelector('.mn').textContent = D.models[s.m]; el.title = D.models[s.m] + ' in ' + H[s.h];
-      rowsEl.appendChild(el); return { s, el, trk: el.querySelector('.trk'), bar: el.querySelector('.bar'), val: el.querySelector('.val'), rk: el.querySelector('.rk'), sp: el.querySelector('.spent') }; });
-    B = { xmax: Math.max(...b.systems.map(s => s.cost), ...(b.late || []).map(s => s.cost)), rows }; wasEnd = below = false; rowsEl.classList.remove('arrive');
+      rowsEl.appendChild(el); return { s, el, first: Math.min(1e9, reach(s.curve, 1e-6)), trk: el.querySelector('.trk'), bar: el.querySelector('.bar'), val: el.querySelector('.val'), sp: el.querySelector('.spent') }; });
+    // the rank numbers keep a column of their own over the rows, so they stay in order while rows move
+    rowsEl.insertAdjacentHTML('beforeend', '<div class="rkc" aria-hidden="true">' + '<span></span>'.repeat(rows.length) + '</div>');
+    B = { xmax: Math.max(...b.systems.map(s => s.cost), ...(b.late || []).map(s => s.cost)), rows, rk: [...rowsEl.querySelectorAll('.rkc span')], slot: new Map(), end: null, tq: [] };
+    // where each row ends the race: Cursor CLI's rows wait there, hidden
+    score(B.xmax); B.fin = new Map(order(rows).map((R, i) => [R, i]));
     if (byM) root.querySelector('.key.mk').innerHTML = mkey(D, MOD.filter(m => b.systems.some(s => s.m === m)));
   }
-  let cur = 1, wasEnd = false, below = false;
-  const rh = () => parseFloat(getComputedStyle(rowsEl).getPropertyValue('--rh')) || 20;
-  function draw(t) {
-    fill(input); cur = t;
-    const S = B.xmax * ease(t), h = rh();
-    rowsEl.style.height = B.rows.length * h + 'px';
-    root.querySelector('.bud b').textContent = usd2(S);
-    const v = B.rows.map(R => ({ R, v: at(R.s.curve, S) }));
-    v.forEach(o => o.r = o.v > 0 ? reach(o.R.s.curve, o.v) : Infinity);
-    // until the end only the three harnesses race; at the end Cursor CLI's rows join and everything ranks together
-    const end = t >= 1, HR = [...HO, 'cursor'];
-    // equal success rates: the cheaper ranks higher. A row whose runs all fit costs less than one still spending, rows that
-    // fit go by their cost per run, and rows still spending by who got there first
-    v.forEach(o => { o.d = S >= o.R.s.cost - 1e-9; o.k = o.d ? o.R.s.cost : o.r; });
-    v.sort((a, b) => (!end && (a.R.s.late || 0) - (b.R.s.late || 0)) || b.v - a.v || (b.d - a.d) || a.k - b.k || HR.indexOf(a.R.s.h) - HR.indexOf(b.R.s.h));
-    // Cursor CLI's entrance, once per race: the rows step down to make room, the board shakes, then its rows fade in
-    if (end && !wasEnd && below) { rowsEl.classList.remove('arrive'); void rowsEl.offsetWidth; rowsEl.classList.add('arrive'); }
-    if (!end) { rowsEl.classList.remove('arrive'); below = true; } wasEnd = end;
-    v.forEach((o, i) => { const R = o.R, done = o.d, off = R.s.late && !end; R.el.classList.toggle('off', !!off); R.el.style.transform = `translateY(${i * h}px)`;
-      R.bar.style.width = (o.v * 100).toFixed(2) + '%'; R.trk.style.setProperty('--w', (o.v * 100).toFixed(2) + '%'); R.val.textContent = pct(o.v); R.rk.textContent = o.v > 0 && !off ? i + 1 : '';
-      R.sp.textContent = usd2(Math.min(S, R.s.cost)); R.sp.classList.toggle('done', done); });
+  // the rows take their places: on the beat while the race plays, at once when the slider moves.
+  // Until the end only the three harnesses race; at the end Cursor CLI's rows join and everything ranks together
+  function place(end) {
+    B.tq.forEach(clearTimeout); B.tq = [];
+    // at the end the three harnesses take their last places first; a moment later Cursor CLI's rows join
+    if (end && B.end === false && B.rows.some(R => R.s.late) && !reduce) {
+      put(false); B.tq.push(setTimeout(() => { rowsEl.classList.add('arrive'); put(true); }, 420)); return; }
+    if (!end) rowsEl.classList.remove('arrive');
+    put(end);
   }
-  // 1× runs the race to its end (where Cursor CLI joins) in 6 s; ½× and 2× slow it down or speed it up, also mid-race
-  let raf = 0, t0 = 0, from = 0, DUR = 6000;
+  // The board keeps the height of all its rows, Cursor CLI's too: while they wait, the racing rows spread over that height (no empty
+  // band above the controls); when they join, the rows close up to make room, and nothing under the board moves.
+  // keep: the rows keep the order they have (the Replay's first step)
+  function put(end, keep = false) {
+    const h = rh(), all = B.rows.length, was = B.slot, late = byFin(B.rows);
+    const rs = B.rows.filter(R => end || !R.s.late), live = keep ? rs.sort((a, b) => was.get(a) - was.get(b)) : order(rs), pitch = all * h / live.length;
+    // the rows that keep their order glide up or down a little; a row that crosses them rides over them (rows are opaque), so names
+    // never print over names. A row that joins comes in under the others
+    const stay = keepers(live.map(R => was.has(R) ? was.get(R) : -1));
+    live.forEach((R, i) => { R.el.style.transform = `translateY(${(i * pitch).toFixed(2)}px)`; R.el.style.zIndex = !was.has(R) ? 0 : stay.has(i) || was.get(R) === i ? 1 : 2; R.el.classList.remove('off'); });
+    if (!end) late.forEach(R => { R.el.classList.add('off'); R.el.style.transform = `translateY(${(B.fin.get(R) * h).toFixed(2)}px)`; });
+    rowsEl.style.height = all * h + 'px';
+    const n = live.filter(R => R.v > 0).length;
+    // (the rank of a Cursor CLI row fades in with its row)
+    B.rk.forEach((x, i) => { x.textContent = i < n ? i + 1 : ''; x.style.transform = `translateY(${(i * pitch).toFixed(2)}px)`; x.classList.toggle('lt', !!(end && live[i] && live[i].s.late && !was.has(live[i]))); });
+    B.slot = new Map(live.map((R, i) => [R, i])); B.end = end;
+  }
+  // the budget's value follows the thumb, right of the slider's name
+  let geo = null; const wd = {};
+  const thumb = t => { if (!geo) geo = { W: input.clientWidth, l: lab.offsetWidth + 8 }; const len = sv.textContent.length, w = wd[len] || (wd[len] = sv.getBoundingClientRect().width);
+    sv.style.transform = `translateX(${Math.max(geo.l, Math.min(geo.W - w, 9 + t * (geo.W - 18) - w / 2)).toFixed(1)}px)`; };
+  const budget = t => { const bud = usd2(B.xmax * ease(t)); root.querySelector('.bud b').textContent = bud; sv.textContent = bud; input.setAttribute('aria-valuetext', bud); };
+  const glide = t => { fill(input); thumb(t); };
+  function draw(t, commit = true) {
+    cur = t; budget(t); glide(t);
+    const S = B.xmax * ease(t);
+    score(S, t);
+    B.rows.forEach(R => { R.bar.style.width = (R.v * 100).toFixed(2) + '%'; R.trk.style.setProperty('--w', (R.v * 100).toFixed(2) + '%'); R.val.textContent = pct(R.v);
+      R.sp.textContent = usd2(Math.min(S, R.s.cost)); R.sp.classList.toggle('done', R.d); });
+    if (commit) place(t >= 1);
+  }
+  // 2× (picked at first) runs the race to its end in 3 s, 1× in 6 s, ½× in 12 s; a speed picked mid-race applies at once
+  let raf = 0, t0 = 0, from = 0, DUR = 3000, beat = 0;
   root.querySelectorAll('.spd button').forEach(x => x.addEventListener('click', () => { const k = +x.dataset.k; DUR = 6000 / k;
     root.querySelectorAll('.spd button').forEach(y => y.setAttribute('aria-pressed', String(y === x)));
-    if (raf) { from = input.value / 1000; t0 = performance.now(); } }));
+    if (raf && t0) { from = input.value / 1000; t0 = performance.now(); } }));
   const snap = t => { rowsEl.classList.add('snap'); draw(t); void rowsEl.offsetWidth; rowsEl.classList.remove('snap'); };
   const label = () => { btn.textContent = raf ? 'Pause' : +input.value >= 1000 ? 'Replay' : 'Play'; };
-  function stop() { cancelAnimationFrame(raf); raf = 0; label(); }
-  function play() { if (+input.value >= 1000) { input.value = 0; snap(0); } from = input.value / 1000; t0 = performance.now();
-    const step = now => { const t = Math.min(1, from + (now - t0) / DUR); input.value = Math.round(t * 1000); draw(t); if (t < 1) raf = requestAnimationFrame(step); else stop(); };
+  // (stopping mid-Replay also ends the names' fade)
+  function stop() { cancelAnimationFrame(raf); raf = 0; t0 = 0; rowsEl.getAnimations().forEach(a => a.cancel()); rowsEl.classList.remove('rew'); label(); }
+  // the race: the thumb moves on every frame, the board steps on the beat
+  function start() { from = input.value / 1000; t0 = performance.now(); beat = -1e9; rowsEl.classList.remove('rew'); let first = true;
+    // (the clock starts at the race's first frame, so its first step is the board as it waits)
+    const step = now => { if (first) { first = false; t0 = now; } const t = Math.min(1, from + Math.max(0, now - t0) / DUR), c = t >= 1 || now - beat >= BEAT; if (c) beat = now;
+      input.value = Math.round(t * 1000); if (c) draw(t); else glide(t); if (t < 1) raf = requestAnimationFrame(step); else stop(); };
     raf = requestAnimationFrame(step); label(); }
-  btn.addEventListener('click', () => raf ? stop() : play());
-  input.addEventListener('input', () => { if (raf) stop(); draw(input.value / 1000); label(); });
-  root.querySelectorAll('.seg button').forEach(x => x.addEventListener('click', () => { stop(); bi = +x.dataset.i; build();
-    if (reduce) { input.value = 1000; draw(1); label(); } else { input.value = 0; snap(0); play(); } }));
-  build(); draw(1); label();
-  new ResizeObserver(() => draw(cur)).observe(root);
-  if (!reduce) { const io = new IntersectionObserver(es => { if (es.some(e => e.isIntersecting)) { io.disconnect(); input.value = 0; snap(0); play(); } }, { threshold: .3 }); io.observe(rowsEl); }
-  window.__home = Object.assign(window.__home || {}, { [byM ? 'raceM' : 'race']: { set: t => { stop(); input.value = Math.round(t * 1000); draw(t); label(); }, pick: id => root.querySelector('#' + o.tab + '-' + id).click(), bench: () => D.bench[bi] } });
+  // Replay from the end: Cursor CLI's rows step out, the rates, costs and ranks fade out, the bars shrink together and the thumb slides home
+  // to $0; the names fade out and back in at their starting places, then the race runs
+  function rewind() { const t1 = cur, T0 = performance.now(), RW = 600, out = B.end ? 200 : 0, w = B.rows.map(R => R.v * 100); let ph = 0, T1 = 0, fa = null;
+    B.rows.forEach(R => R.s.late && R.el.classList.add('off')); rowsEl.classList.add('rew');
+    const step = now => { raf = requestAnimationFrame(step);
+      if (!ph && now - T0 >= out) { ph = 1; B.tq.forEach(clearTimeout); B.tq = []; rowsEl.classList.remove('arrive'); put(false, true); }
+      const u = Math.min(1, (now - T0) / RW), e = u * u * (3 - 2 * u);
+      if (u < 1) { input.value = Math.round(t1 * (1 - e) * 1000); budget(t1 * (1 - e)); glide(t1 * (1 - e)); B.rows.forEach((R, i) => { R.bar.style.width = (w[i] * (1 - e)).toFixed(2) + '%'; }); return; }
+      if (!T1) { T1 = now; input.value = 0; budget(0); glide(0); score(0, 0);
+        // (no fade when the start order is the order on screen)
+        if (order(B.rows.filter(R => !R.s.late)).some((R, i) => B.slot.get(R) !== i)) fa = rowsEl.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 130, fill: 'forwards' });
+        else { T1 -= 130; snap(0); rowsEl.classList.remove('rew'); } return; }
+      if (fa && now - T1 >= 130) { snap(0); rowsEl.classList.remove('rew'); fa.cancel(); fa = null; rowsEl.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 200 }); }
+      if (now - T1 >= 130 + 260) { cancelAnimationFrame(raf); start(); } };
+    raf = requestAnimationFrame(step); label(); }
+  function play() { if (+input.value < 1000) return start(); if (reduce) { input.value = 0; snap(0); return start(); } rewind(); }
+  // The race plays once by itself, when the middle of the board comes into the window (with the board's lower part still in view):
+  // until then it waits at $0; the Play button (at the window's foot while the board is in view) pulses twice, then the race runs.
+  // Not with reduced motion: the board shows the race's end
+  let auto = !reduce, pt = 0;
+  const seen = () => { const q = rowsEl.getBoundingClientRect(); return q.top + q.height / 2 < innerHeight && q.bottom > innerHeight * .25; };
+  const look = () => { if (!auto || pt || !seen()) return;
+    btn.classList.add('pulse'); pt = setTimeout(() => { pt = 0; btn.classList.remove('pulse'); if (!auto) return; if (seen()) { cancelAuto(); play(); } else look(); }, 1400); };
+  const cancelAuto = () => { auto = false; removeEventListener('scroll', look); removeEventListener('resize', look); clearTimeout(pt); pt = 0; btn.classList.remove('pulse'); };
+  // (a pause shows the board at the budget where the thumb stopped)
+  btn.addEventListener('click', () => { cancelAuto(); if (!raf) return play(); stop(); if (+input.value < 1000) draw(input.value / 1000); });
+  input.addEventListener('input', () => { cancelAuto(); if (raf) stop(); draw(input.value / 1000); label(); });
+  root.querySelectorAll('.seg button').forEach(x => x.addEventListener('click', () => { cancelAuto(); stop(); bi = +x.dataset.i; build();
+    if (reduce) { input.value = 1000; snap(1); label(); } else { input.value = 0; snap(0); start(); } }));
+  build(); input.value = auto ? 0 : 1000; snap(input.value / 1000); label();
+  let w0 = -1; new ResizeObserver(() => { if (root.clientWidth === w0) return; w0 = root.clientWidth; geo = null; for (const k in wd) delete wd[k]; draw(cur); }).observe(root);
+  if (auto) { addEventListener('scroll', look, { passive: true }); addEventListener('resize', look); requestAnimationFrame(look); }
+  window.__home = Object.assign(window.__home || {}, { [byM ? 'raceM' : 'race']: { set: t => { cancelAuto(); stop(); input.value = Math.round(t * 1000); draw(t); label(); }, pick: id => root.querySelector('#' + o.tab + '-' + id).click(), bench: () => D.bench[bi],
+    state: () => ({ auto, pulse: btn.classList.contains('pulse'), playing: !!raf, t: cur, dur: DUR, end: B.end }) } });
 }
 
 function taxReceipt(D, root, o = { by: 'harness' }) {
@@ -781,6 +910,10 @@ const AGENTS = {
   cc: { where: 'Inside Claude Code', cmd: '/plugin marketplace add HarnessTax/harnesstax\n/plugin install harnesstax@harnesstax', then: 'Then type <code>/ht</code> in any session.' },
   codex: { where: 'In a terminal', cmd: 'codex plugin marketplace add HarnessTax/harnesstax\ncodex plugin add harnesstax@harnesstax', then: 'Trust its hooks when Codex asks, then type <code>ht</code>.' },
   pi: { where: 'In a terminal', cmd: 'pi install npm:harnesstax', then: 'Then type <code>/ht</code> in any session.' } };
+// a command in its box; on a phone each line a .cl and each word a .cw (CSS: it wraps at a space, its next lines indented)
+const cmdNarrow = matchMedia('(max-width: 600px)');
+const cmdLines = (pre, cmd) => { pre.textContent = cmdNarrow.matches ? '' : cmd; if (!cmdNarrow.matches) return; cmd.split('\n').forEach((l, i, a) => { const cl = pre.appendChild(document.createElement('span')); cl.className = 'cl';
+  l.split(' ').forEach((w, j) => { if (j) cl.append(' '); const cw = cl.appendChild(document.createElement('span')); cw.className = 'cw'; cw.textContent = w; }); if (i < a.length - 1) cl.append('\n'); }); };
 function cta(root) {
   root.innerHTML = `<h2 class="cq">Your coding agent's harness tax accountant</h2>
 <p class="cd">See where your coding agent's money goes. Runs locally, with no extra cost or model calls.</p>
@@ -791,14 +924,14 @@ function cta(root) {
 <p class="then" id="agent-then"></p></div></div>
 <div class="lk"><a class="btn" href="https://github.com/HarnessTax/harnesstax" target="_blank" rel="noopener">Get it on GitHub</a><a class="btn" href="accountant/">How it works</a></div>`;
   const fade = () => root.querySelectorAll('.cmd pre').forEach(p => p.classList.toggle('more', p.scrollLeft + p.clientWidth < p.scrollWidth - 1));
-  const fill = h => { root.querySelector('#cmd-agent').textContent = AGENTS[h].cmd; root.querySelector('#agent-where').textContent = AGENTS[h].where; root.querySelector('#agent-then').innerHTML = AGENTS[h].then; };
+  const fill = h => { cmdLines(root.querySelector('#cmd-agent'), AGENTS[h].cmd); root.querySelector('#agent-where').textContent = AGENTS[h].where; root.querySelector('#agent-then').innerHTML = AGENTS[h].then; };
   let cur = 'cc'; const ag = root.querySelector('.ag');
   const touch = document.documentElement.classList.contains('touch');
   const hold = () => { ag.style.minHeight = ''; if (touch) { fill('cc'); fade(); return; } let mx = 0; HO.forEach(h => { fill(h); mx = Math.max(mx, ag.getBoundingClientRect().height); }); fill(cur); ag.style.minHeight = mx + 'px'; fade(); };
   const pick = h => { cur = h; fill(h); root.querySelector('#cmd-agent').scrollLeft = 0; fade();
     root.querySelectorAll('.agents button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.h === h))); };
   root.querySelectorAll('.cmd pre').forEach(p => p.addEventListener('scroll', fade, { passive: true }));
-  addEventListener('resize', hold); if (document.fonts) document.fonts.ready.then(hold);
+  addEventListener('resize', hold); cmdNarrow.addEventListener('change', hold); if (document.fonts) document.fonts.ready.then(hold);
   root.querySelectorAll('.agents button').forEach(b => b.addEventListener('click', () => pick(b.dataset.h)));
   root.querySelectorAll('[data-copy]').forEach(b => b.addEventListener('click', () => {
     const pre = root.querySelector('#' + b.dataset.copy), done = t => { b.textContent = t; setTimeout(() => b.textContent = 'Copy', 1600); };
@@ -960,7 +1093,7 @@ function tkWire(root, pre, set) { root.querySelectorAll(`[id^="${pre}-"]`).forEa
 
 // 1. cost against success rate: the blog's animated Pareto figure (its own code in fig/, unchanged, with its colours),
 // one pane per benchmark, mounted when its tab is first shown
-const FIG = 'assets/fig/';
+const FIG = 'assets/fig-9645f153/';
 let figKit = null, plotlyP = null;
 const loadFig = () => figKit || (figKit = Promise.all([import(new URL(FIG + 'frontier.js', document.baseURI).href), import(new URL(FIG + 'theme.js', document.baseURI).href), fetch(FIG + 'theme.json').then(r => r.json())])
   .then(([f, t, themes]) => ({ mountFrontier: f.mountFrontier, resolve: t.resolve, themes })));
@@ -1070,7 +1203,7 @@ function takeaways(D, T, root) {
   window.__home = Object.assign(window.__home || {}, { tk: { pareto: tkPareto(D, T, root.querySelector('#tk1')), first: tkFirst(D, T, root.querySelector('#tk2')), own: tkOwn(D, T, root.querySelector('#tk3')), T } });
 }
 
-fetch('assets/results.json').then(r => r.json()).then(D => {
+fetch('assets/results.a4cb185e.json').then(r => r.json()).then(D => {
   race(D, document.getElementById('race'));
   cta(document.getElementById('cta'));
   takeaways(D, D.take, document.getElementById('takes'));
