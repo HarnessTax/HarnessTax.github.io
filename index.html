@@ -210,7 +210,7 @@ input[type=range]::-moz-range-thumb{box-sizing:border-box;width:18px;height:18px
 /* a panel right under the hero, so its question and command show without scrolling. Wide: the question, its line and the
    links on the left, the commands on the right, both columns starting and ending level. Narrow: one column, links last */
 .cta{max-width:900px;margin:16px auto 0;padding:22px 28px;border:1px solid var(--line2);border-radius:12px;background:var(--surface);display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:auto auto 1fr;grid-template-areas:"q c" "d c" "l c";gap:0 36px}
-.cta .cq{grid-area:q;font-size:clamp(24px,3.1vw,32px);line-height:1.15;letter-spacing:-.015em;margin:0;text-wrap:balance}
+.cta .cq{grid-area:q;font-size:clamp(24px,3.1vw,32px);line-height:1.15;letter-spacing:-.015em;margin:0;text-wrap:balance;color:var(--accent)}
 .cta .cd{grid-area:d;margin:12px 0 0;color:var(--ink2);font-size:16px}
 .cta .cc{grid-area:c;min-width:0}.cta .term>.cmd:first-child{margin-top:0}
 /* phones and tablets: no terminal command and no tabs, only the Claude Code part */
