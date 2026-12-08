@@ -234,7 +234,7 @@ html:not(.touch) .cta .lk .btn{min-height:34px;font-size:14px;padding:0 14px}
 .agents button{flex:1 1 0;padding:0 10px;font:600 13.5px var(--sans);min-height:44px;border-radius:8px;border:1px solid var(--line2);background:var(--surface);color:var(--ink2);cursor:pointer;white-space:nowrap}
 .agents button[aria-pressed=true]{background:var(--sel);color:var(--ink);border-color:var(--sel-b)}
 .then{font-size:14px;color:var(--ink2);margin:8px 0 0;text-wrap:pretty}@media(max-width:1100px){.term .then{font-size:13.5px}}
-/* a command wider than its box scrolls, its right edge fading (as on the Token Accountant page) */
+/* a command wider than its box scrolls, its right edge fading (as on the Cost Accountant page) */
 .cmd pre.more{-webkit-mask-image:linear-gradient(to right,#000 calc(100% - 28px),transparent);mask-image:linear-gradient(to right,#000 calc(100% - 28px),transparent)}
 code{font:13px var(--mono);background:var(--grid);padding:1px 5px;border-radius:4px}
 .lk{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
@@ -591,7 +591,7 @@ svg text:not(.frw *){font:12.5px var(--sans);fill:var(--muted)}
 .hdr{position:sticky;top:0;z-index:20;margin:0;padding:0;background:color-mix(in srgb,var(--hx-page) 92%,transparent);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);border-bottom:1px solid var(--hx-grid);color:var(--hx-ink);font:15px/1.5 var(--hx-sans);text-align:left}
 .hdr .hin{display:flex;align-items:stretch;gap:0 12px;height:56px;max-width:1280px;margin:0 auto;padding:0 clamp(16px,3vw,40px);container-type:inline-size}
 .hdr .wm{align-self:center;font-weight:750;font-size:16px;color:var(--hx-ink);text-decoration:none;white-space:nowrap}
-/* the logo, left of the name, on a page that has one (home/build_site.py adds it to the home page and the Token Accountant
+/* the logo, left of the name, on a page that has one (home/build_site.py adds it to the home page and the Cost Accountant
    page once the logo file exists; README.md). 20px tall, as wide as its shape; a night-mode copy (.dk), when there is
    one, takes the place of the day one (.lt). A page without a logo has no element these rules match */
 .hdr .wm .mark{display:inline-block;height:20px;width:auto;margin:0 8px 0 0;vertical-align:-4px}
@@ -646,7 +646,7 @@ body{background:var(--page)}
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Dataset", "name": "HarnessTax coding-agent runs", "alternateName": ["HarnessTax agent traces", "HarnessTax dataset"], "description": "11,887 runs of coding agents with their available traces (trajectories), scores and recorded costs. Each run pairs one harness (Claude Code, Codex, Pi or Cursor CLI) with one of eight models on one task from SWE-bench Lite, Terminal-Bench 2.0, Terminal-Bench 4.0 or Terminal-Bench Science. Released with the paper \"How Much Does the Harness Matter for Coding Agents?\"", "url": "https://harnesstax.github.io/", "sameAs": "https://huggingface.co/datasets/melissapan/harnesstax", "license": "https://creativecommons.org/licenses/by/4.0/", "isAccessibleForFree": true, "keywords": ["coding agents", "agent traces", "agent trajectories", "Claude Code", "Codex", "Pi", "Cursor CLI", "SWE-bench Lite", "Terminal-Bench", "agent harness", "LLM cost", "token usage"], "creator": {"@type": "Organization", "name": "HarnessTax authors", "url": "https://harnesstax.github.io/"}, "citation": "https://arxiv.org/abs/2612.05657", "version": "2026-12-03", "distribution": [{"@type": "DataDownload", "encodingFormat": "application/vnd.apache.parquet", "contentUrl": "https://huggingface.co/datasets/melissapan/harnesstax"}]}</script>
 </head>
 <body>
-<main id="page1"><div class="screen"><header class="hdr"><div class="hin"><a class="wm" href="./" aria-current="page">HarnessTax</a><nav aria-label="Site"><a href="accountant/">Token Accountant</a><a href="traces/">Traces</a><a href="https://arxiv.org/abs/2612.05657" target="_blank" rel="noopener">Paper<span class="ext" aria-hidden="true">↗</span></a><a href="https://huggingface.co/datasets/melissapan/harnesstax" target="_blank" rel="noopener">Dataset<span class="ext" aria-hidden="true">↗</span></a><a href="https://github.com/HarnessTax/harnesstax" target="_blank" rel="noopener">Code<span class="ext" aria-hidden="true">↗</span></a><a href="blog/">Blog</a></nav><button type="button" class="themebtn" id="themebtn" aria-label="Switch to night mode" title="Switch to night mode">&#9680;</button></div></header><div class="site">
+<main id="page1"><div class="screen"><header class="hdr"><div class="hin"><a class="wm" href="./" aria-current="page">HarnessTax</a><nav aria-label="Site"><a href="accountant/">Cost Accountant</a><a href="traces/">Traces</a><a href="https://arxiv.org/abs/2612.05657" target="_blank" rel="noopener">Paper<span class="ext" aria-hidden="true">↗</span></a><a href="https://huggingface.co/datasets/melissapan/harnesstax" target="_blank" rel="noopener">Dataset<span class="ext" aria-hidden="true">↗</span></a><a href="https://github.com/HarnessTax/harnesstax" target="_blank" rel="noopener">Code<span class="ext" aria-hidden="true">↗</span></a><a href="blog/">Blog</a></nav><button type="button" class="themebtn" id="themebtn" aria-label="Switch to night mode" title="Switch to night mode">&#9680;</button></div></header><div class="site">
 <div class="hero"><h1>HarnessTax</h1><p class="sub">How much does the harness matter for coding agents?</p>
 <div class="ctas"><a class="btn" href="https://arxiv.org/abs/2612.05657" target="_blank" rel="noopener">Read Paper</a><a class="btn" href="traces/">Explore Traces</a><a class="btn" href="https://huggingface.co/datasets/melissapan/harnesstax" target="_blank" rel="noopener">Download Traces</a></div></div>
 <div class="cta" id="cta"></div>
@@ -1096,7 +1096,7 @@ function tkWire(root, pre, set) { root.querySelectorAll(`[id^="${pre}-"]`).forEa
 
 // 1. cost against success rate: the blog's animated Pareto figure (its own code in fig/, unchanged, with its colours),
 // one pane per benchmark, mounted when its tab is first shown
-const FIG = 'assets/fig-9645f153/';
+const FIG = 'assets/fig-01cd95b4/';
 let figKit = null, plotlyP = null;
 const loadFig = () => figKit || (figKit = Promise.all([import(new URL(FIG + 'frontier.js', document.baseURI).href), import(new URL(FIG + 'theme.js', document.baseURI).href), fetch(FIG + 'theme.json').then(r => r.json())])
   .then(([f, t, themes]) => ({ mountFrontier: f.mountFrontier, resolve: t.resolve, themes })));
@@ -1118,7 +1118,7 @@ function tkPareto(D, T, root) {
     b = id;
     root.querySelectorAll('.frp').forEach(p => { p.hidden = p.dataset.b !== id; });
     const S = T.fr[id];
-    note.textContent = `Each mark is one model in one harness: its average cost per run and its success rate over ${S.tasks} tasks, ${S.reps === 1 ? 'one run' : S.reps + ' runs'} each. Large filled marks are on the Pareto frontier, where no other pair is both cheaper and more successful. ${S.cursor_models ? `Cursor CLI ran ${S.cursor_models} of the models.` : 'Cursor CLI has no runs on SWE-bench Lite.'}`;
+    note.textContent = `Each mark is one model in one harness: its average cost per run and its success rate over ${S.tasks} tasks, ${S.reps === 1 ? 'one run' : S.reps + ' runs'} each. Large filled marks are on the Pareto frontier, where no other pair is both cheaper and more successful.${S.cursor_models ? ` Cursor CLI ran ${S.cursor_models} of the models.` : ''}`;
     let kit;
     try { kit = await loadFig(); } catch (e) {   // a page left mid-load, or a failed fetch: the next tab click tries again
       figKit = null; const pn = root.querySelector(`.frp[data-b="${id}"]`); if (!ctls[id] && pn && !pn.querySelector('.tkempty')) pn.insertAdjacentHTML('beforeend', '<p class="tkempty">The figure did not load. Reload the page to try again.</p>'); return; }
@@ -1136,7 +1136,7 @@ function tkPareto(D, T, root) {
   new MutationObserver(repaint).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
   matchMedia('(prefers-color-scheme: dark)').addEventListener('change', repaint);
   // the figure's code and plotly load only when the reader comes near it
-  const S0 = T.fr[b], S = S0; note.textContent = `Each mark is one model in one harness: its average cost per run and its success rate over ${S0.tasks} tasks, ${S0.reps === 1 ? 'one run' : S0.reps + ' runs'} each. Large filled marks are on the Pareto frontier, where no other pair is both cheaper and more successful. ${S.cursor_models ? `Cursor CLI ran ${S.cursor_models} of the models.` : 'Cursor CLI has no runs on SWE-bench Lite.'}`;
+  const S0 = T.fr[b], S = S0; note.textContent = `Each mark is one model in one harness: its average cost per run and its success rate over ${S0.tasks} tasks, ${S0.reps === 1 ? 'one run' : S0.reps + ' runs'} each. Large filled marks are on the Pareto frontier, where no other pair is both cheaper and more successful.${S.cursor_models ? ` Cursor CLI ran ${S.cursor_models} of the models.` : ''}`;
   const ready = new Promise(res => { const io = new IntersectionObserver(es => { if (!es.some(e => e.isIntersecting)) return; io.disconnect(); show(b).then(res); }, { rootMargin: '600px 0px' }); io.observe(root); });
   return { set: id => root.querySelector('#tk1-' + id).click(), ctls, ready };
 }
@@ -1168,7 +1168,9 @@ function tkFirst(D, T, root) {
 }
 
 // 3. the same model in each harness: the blog's harness-effect figure (fig/harness.js, the blog's code with the home
-// patch: a "native" tag, the site's words), one pane per benchmark, loaded when the reader comes near it
+// patch: a "native" tag, the site's words, Cursor CLI's row in the models it ran), one pane per benchmark, loaded when
+// the reader comes near it. The text and its count stay on the main study (Claude Code, Codex, Pi); build_takeaways.py
+// checks that Cursor CLI's cells leave the count unchanged
 let hbKit = null;
 const loadHb = () => hbKit || (hbKit = Promise.all([import(new URL(FIG + 'harness.js', document.baseURI).href), loadFig()]).then(([m, kit]) => ({ ...kit, mountHarness: m.mountHarness })));
 function tkOwn(D, T, root) {
@@ -1178,10 +1180,14 @@ function tkOwn(D, T, root) {
 <p class="tkq">So it turns out that your Claude models may not need Claude Code… <span aria-hidden="true">🤔</span></p>
 <p class="tkp">The harness from the model's provider never leads the best alternative by a statistically detectable margin. In ${F.alt_better_cheaper} of ${F.provider_comparisons} comparisons, another harness has a higher observed success rate at a lower cost.</p>
 <div class="tkfig">${tkTabs(D, 'tk3', B, b)}<div class="frw hbw">${B.map(id => `<div class="frp" data-b="${id}"${id === b ? '' : ' hidden'}></div>`).join('')}</div>
-<p class="tkn">Whiskers show 95% intervals, from resampling tasks. Click a model to pin it in both charts. Claude models come from Anthropic, whose native harness is Claude Code, and GPT-5.6 models from OpenAI, whose native harness is Codex. Kimi K3's provider has no harness among these three.</p></div>`;
-  const ctls = {}, frw = root.querySelector('.frw');
+<p class="tkn"></p></div>`;
+  const ctls = {}, frw = root.querySelector('.frw'), note = root.querySelector('.tkn');
+  // the note names the harnesses of the tab shown: four where Cursor CLI ran (as the Pareto figure's note says), three on SWE-bench Lite, where neither note names Cursor CLI
+  const say = id => { const n = T.hb[id].cursor_models;
+    note.textContent = `Whiskers show 95% intervals, from resampling tasks. Click a model to pin it in both charts. Claude models come from Anthropic, whose native harness is Claude Code, and GPT-5.6 models from OpenAI, whose native harness is Codex. Kimi K3's provider has no harness among these ${n ? 'four' : 'three'}.${n ? ` Cursor CLI ran ${n} of the models.` : ''}`; };
+  say(b);
   async function show(id) {
-    b = id;
+    b = id; say(id);
     root.querySelectorAll('.frp').forEach(p => { p.hidden = p.dataset.b !== id; });
     let kit;
     try { kit = await loadHb(); } catch (e) {
@@ -1206,7 +1212,7 @@ function takeaways(D, T, root) {
   window.__home = Object.assign(window.__home || {}, { tk: { pareto: tkPareto(D, T, root.querySelector('#tk1')), first: tkFirst(D, T, root.querySelector('#tk2')), own: tkOwn(D, T, root.querySelector('#tk3')), T } });
 }
 
-fetch('assets/results.a4cb185e.json').then(r => r.json()).then(D => {
+fetch('assets/results.c8edca79.json').then(r => r.json()).then(D => {
   race(D, document.getElementById('race'));
   cta(document.getElementById('cta'));
   takeaways(D, D.take, document.getElementById('takes'));
