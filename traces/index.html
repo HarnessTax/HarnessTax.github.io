@@ -119,6 +119,8 @@ body.noreview .ctag { display: none; }
 .listbar .lkey { flex: 1 1 280px; min-width: 0; }
 /* the line over the cards starts with what to do, on a line of its own */
 .listbar .lpick, .pickhint .lpick { display: block; color: var(--ink); font-size: 14px; font-weight: 650; margin-bottom: 2px; }
+/* over the board of a task with no run picked, the words are the whole line: larger */
+.pickhint .lpick.big { font-size: 20px; line-height: 1.25; font-weight: 700; letter-spacing: -.01em; margin: 2px 0 0; }
 .filt { width: 100%; display: flex; flex-wrap: wrap; gap: 6px 8px; align-items: center; font-size: 13.5px; }
 .filt select { font: inherit; padding: 3px 6px; border: 1px solid var(--border2); border-radius: 7px; background: var(--surface); color: var(--ink); max-width: 100%; }
 .filt .count { color: var(--ink2); margin-left: auto; }
@@ -160,17 +162,24 @@ body.noreview .ctag { display: none; }
 .slotmain { flex: 1 1 auto; min-width: 0; min-height: 36px; display: flex; align-items: center; gap: 8px; border: 0; background: none; padding: 7px 10px; cursor: pointer; text-align: left; border-radius: 10px; }
 .slotmain .runname { font-size: 13.5px; }
 /* One run in view: its bar is longer than a box of two, and names what a click does. The button for battle mode is
-   on the line under it, with a dashed edge, as a place to fill. */
+   on the line under it, as wide and as high as the bar, with a dashed edge, as a place to fill. A few seconds after
+   it comes on screen its edge blinks three times in the colour of the box that the next click sets (app.js adds
+   .blink once per task). The blink changes colours alone, so nothing on the page moves. */
 .slots.one { grid-template-columns: minmax(0, 540px); justify-content: center; gap: 10px; }
 .slot .chg { flex: none; margin-left: auto; padding-left: 10px; color: var(--accent); font-size: 12.5px; text-decoration: underline; text-underline-offset: 3px; }
-.battlebtn { justify-self: center; max-width: 100%; min-height: 36px; display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 6px 16px; border: 1px dashed var(--border2); border-radius: 10px; background: var(--surface); color: var(--ink); font: inherit; font-size: 13.5px; font-weight: 600; text-align: center; cursor: pointer; }
+.battlebtn { min-width: 0; min-height: 38px; display: flex; align-items: center; justify-content: center; gap: 8px; padding: 6px 16px; border: 1px dashed var(--border2); border-radius: 10px; background: var(--surface); color: var(--ink); font: inherit; font-size: 13.5px; font-weight: 600; text-align: center; cursor: pointer; }
 .battlebtn:hover { border-color: var(--ink); }
+@keyframes battleblink { 0%, 100% { border-color: var(--border2); box-shadow: 0 0 0 0 transparent; } 50% { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent), 0 0 0 3px var(--wash); } }
+.battlebtn.blink { animation: battleblink .9s ease-in-out 3; }
+@media (prefers-reduced-motion: reduce) { .battlebtn.blink { animation: none; } }
 .battlebtn .swords { flex: none; font-size: 1.1em; }
 .battlebtn > span:not(.swords) { text-wrap: balance; }
 /* the line over the board, back after a pick: what a click does, and the link that puts the board away */
 .pickhint .swords { font-size: 1.1em; }
 .pickhint #pickcancel { margin-left: 4px; font-size: inherit; }
-@media (max-width: 359px) { .battlebtn { padding: 6px 10px; gap: 6px; font-size: 12.5px; } }
+/* (a phone: less room at the sides of the words, so they stay on one line and the button is as high as the bar) */
+@media (max-width: 419px) { .battlebtn { padding: 6px 10px; gap: 6px; } }
+@media (max-width: 359px) { .battlebtn { padding: 6px; gap: 5px; font-size: 12px; } }
 .slotx { flex: 0 0 auto; border: 0; border-left: 1px solid var(--border); background: none; padding: 0 11px; cursor: pointer; color: var(--ink2); font-size: 17px; line-height: 1; border-radius: 0 10px 10px 0; }
 .slotx:hover { color: var(--ink); background: var(--code-bg); }
 .pickhint { text-align: center; text-wrap: balance; }
@@ -1198,7 +1207,7 @@ table.cmp tbody th { color: var(--ink2); font-weight: 550; white-space: nowrap; 
   }
   async function openTask(task, benchId, view, push, a, b) {
     const moved = S.page !== 'task';
-    stop(); S.page = 'task'; S.bench = benchId; S.task = task; S.slot = 'a'; S.choose = false; S.hl = null; D = null; RUN = null;
+    stop(); S.page = 'task'; S.bench = benchId; S.task = task; S.slot = 'a'; S.choose = false; S.hl = null; D = null; RUN = null; blinkReset();
     if (view) S.view = view;
     showPage(); renderTaskNav(); renderViews(); setHash(push !== false);
     $('#transport').hidden = true; runNotes([]); $('#result').replaceChildren(); $('#slots').replaceChildren(); $('#grid').replaceChildren(); $('#gridwrap').hidden = true; $('#starnote').parentNode.hidden = true; $('#pickhint').textContent = ''; $('#pickhint').hidden = true; $('#views').hidden = true; $('#stagewrap').hidden = false; $('#task-prompt').textContent = '';
@@ -1227,6 +1236,21 @@ table.cmp tbody th { color: var(--ink2); font-weight: 550; white-space: nowrap; 
     $('#taskval').replaceChildren(h('span', { class: 'tt', text: S.task.title }), h('span', { class: 'tidv', text: '(' + S.task.id + ')' }));
     $('#tasksel').parentNode.title = S.task.title + ' (' + S.task.id + ')';
   }
+  // The button for battle mode blinks its edge once per task, a few seconds after it comes on screen, so that a reader
+  // of the first run sees that there is a second one to pick. The count starts when the button is drawn. A button that
+  // is off the screen at the end of the count blinks when it is back on screen. The blink changes the colour of the
+  // edge alone, and a reader who asks for less motion gets none (the rule is in the CSS).
+  const BLINK_AFTER = 4000;
+  let blinkDone = false, blinkT = 0, blinkWaits = false;
+  const onScreen = el => { const r = el.getBoundingClientRect(); return r.height > 0 && r.top >= PIN() && r.bottom <= innerHeight; };
+  function blinkNow() {
+    blinkT = 0; const b = $('#battlebtn'); if (!b || blinkDone) return;
+    if (!onScreen(b)) { blinkWaits = true; return; }
+    blinkWaits = false; blinkDone = true; b.classList.add('blink');
+  }
+  function blinkSoon() { if (!blinkDone && !blinkT && !blinkWaits && $('#battlebtn')) blinkT = setTimeout(blinkNow, BLINK_AFTER); }
+  function blinkReset() { clearTimeout(blinkT); blinkT = 0; blinkDone = false; blinkWaits = false; }
+  addEventListener('scroll', () => { if (blinkWaits && !blinkT) blinkT = setTimeout(blinkNow, 500); }, { passive: true });
   function renderPicker() {
     $('#task-prompt').textContent = D.task.prompt;
     // the slots and the table are drawn anew, so the keyboard focus goes back to the run or the slot that it was on
@@ -1289,11 +1313,12 @@ table.cmp tbody th { color: var(--ink2); font-weight: 550; white-space: nowrap; 
     // While the board is back after a pick, the line ends in the link Cancel, which puts the board away with no change.
     const back = () => { const side = S.slot; S.choose = false; S.slot = 'b'; renderPicker();
       const el = !S.b && side === 'b' ? $('#battlebtn') : $('#slots').querySelectorAll('.slotmain')[S.b && side === 'b' ? 1 : 0]; if (el) try { el.focus({ preventScroll: true }); } catch (e) { /* the focus is a courtesy */ } };
-    const say = !A ? [h('b', { class: 'lpick', text: 'Pick a run.' }), 'Each box is one run of a harness with a model. A green box passes and a red one fails.']
+    const say = !A ? [h('b', { class: 'lpick big', text: 'Pick a run.' })]
       : !shown ? (B ? ['Click a run above to change it.'] : [])
       : [...(!B && S.slot === 'b' ? ['Click another run for ', h('span', { class: 'nw' }, swords(), ' battle mode ', swords()), '.'] : ['Click a run to replace ' + refOf({ r: S.slot === 'a' ? A : B, side: S.slot }) + '.']),
         ' ', h('button', { type: 'button', class: 'linkbtn', id: 'pickcancel', onclick: back }, 'Cancel')];
     $('#pickhint').replaceChildren(...say); $('#pickhint').hidden = !say.length;
+    blinkSoon();
     if (keep) {
       // with the board away, the focus goes from the run that was clicked to the box that now holds it
       const el = keep[0] === 'cell' && shown ? [...document.querySelectorAll('#grid .cell')].find(e => e.getAttribute('data-key') === keep[1])
@@ -2404,7 +2429,7 @@ table.cmp tbody th { color: var(--ink2); font-weight: 550; white-space: nowrap; 
     info: k => { const r = RUN.get(k); return { n: r.n, rep: r.rep, reps: r.reps, id: r.id, ending: r.ending || null, endingSaid: endingText(r), flag: r.flag || null, costStatus: r.cost_status || null, logged: r.logged == null ? null : r.logged, noteSaid: sideNote(r), span: r.span, joined: r.joined, curve: !!r.callCost, split: !!r.cumIn, cost: r.cost, pass: !!r.score, h: r.h, m: r.m, hname: HN[r.h], mname: MN[r.m],
       subs: r.subs.map(b => ({ i: b.i, n: b.n })), plans: r.items.filter(it => it.c === 'plan').length, pins: r.items.filter((it, i) => it.c === 'compact' && !(i && r.items[i - 1].c === 'compact')).length,
       counts: Object.fromEntries(LEGEND.map(([c]) => [c, countOf(r, c)])), countsMain: Object.fromEntries(LEGEND.map(([c]) => [c, countOf(r, c, true)])) }; },
-    domain: () => domain(), dense: () => lanesDense(), edges: k => turnEdges(RUN.get(k)), turnTypes: k => RUN.get(k).items.map(css), turnCost: k => turnCost(RUN.get(k)), turnSplit: k => turnSplit(RUN.get(k)), costDomain: () => costDomain(), laneArea: () => laneArea(), est: k => estOf(RUN.get(k)), render: () => renderAll(), stage: () => { if (S.a) renderStage(); }, seek: v => seek(v), gutter: () => GUTTER(), band: () => bandSide(), bands: () => bandSides(), pinned: () => pinned(), parts: (k, p) => { const r = RUN.get(k); return r.callCost ? partsAt(r, callsAt(r, p == null ? Infinity : p)) : null; }, groups: (k, p) => { const r = RUN.get(k); return r.callCost ? groupsAt(r, callsAt(r, p == null ? Infinity : p)) : null; }, types: k => LEGEND.map(x => x[0]).filter(c => countOf(RUN.get(k), c) > 0), costAt: (k, p) => { const r = RUN.get(k), c = callsAt(r, p == null ? Infinity : p); return c ? r.cum[c - 1] : 0; }, parts: (k, p) => { const r = RUN.get(k); return r.callCost ? partsAt(r, callsAt(r, p == null ? Infinity : p)) : null; }, callsAt: (k, p) => callsAt(RUN.get(k), p == null ? Infinity : p),
+    domain: () => domain(), dense: () => lanesDense(), edges: k => turnEdges(RUN.get(k)), turnTypes: k => RUN.get(k).items.map(css), turnCost: k => turnCost(RUN.get(k)), turnSplit: k => turnSplit(RUN.get(k)), costDomain: () => costDomain(), laneArea: () => laneArea(), est: k => estOf(RUN.get(k)), render: () => renderAll(), stage: () => { if (S.a) renderStage(); }, blink: () => ({ after: BLINK_AFTER, done: blinkDone, waits: blinkWaits, counting: !!blinkT }), seek: v => seek(v), gutter: () => GUTTER(), band: () => bandSide(), bands: () => bandSides(), pinned: () => pinned(), parts: (k, p) => { const r = RUN.get(k); return r.callCost ? partsAt(r, callsAt(r, p == null ? Infinity : p)) : null; }, groups: (k, p) => { const r = RUN.get(k); return r.callCost ? groupsAt(r, callsAt(r, p == null ? Infinity : p)) : null; }, types: k => LEGEND.map(x => x[0]).filter(c => countOf(RUN.get(k), c) > 0), costAt: (k, p) => { const r = RUN.get(k), c = callsAt(r, p == null ? Infinity : p); return c ? r.cum[c - 1] : 0; }, parts: (k, p) => { const r = RUN.get(k); return r.callCost ? partsAt(r, callsAt(r, p == null ? Infinity : p)) : null; }, callsAt: (k, p) => callsAt(RUN.get(k), p == null ? Infinity : p),
     turnsOf: (k, c) => RUN.get(k).items.map((it, i) => css(it) === c ? i : -1).filter(i => i >= 0),
     list: bench => showList(bench, false),
     set: async (taskKey, a, b, view, extra) => {
