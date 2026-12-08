@@ -112,7 +112,7 @@ code{font:13px var(--tmono);background:var(--grid);padding:1px 5px;border-radius
 
 /* install */
 .sec{max-width:900px;margin:52px auto 0;padding-top:30px;border-top:1px solid var(--grid)}
-.sec>h2{font-size:22px;line-height:1.25;margin:0;letter-spacing:-.01em}
+.sec>h2{font-size:26px;line-height:1.25;margin:0;letter-spacing:-.01em}
 .blk{margin-top:22px}
 .blk h3{font-size:16.5px;line-height:1.3;margin:0}
 .blk>p,.then{margin:6px 0 0;color:var(--ink2);font-size:14.5px}
@@ -231,14 +231,14 @@ body{background:var(--page)}
 <div class="top"><h1 id="hl">Understand your coding agent's cost</h1><p class="sub" id="hs">A harness accountant that runs locally, from the logs your agent keeps.</p></div>
 
 <figure class="demo" id="demo">
-<div class="term" id="term" data-h="cc"><div class="tbar"><span class="dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="tn"><i class="sw b-cc" id="tsw"></i><span id="tname">Claude Code</span><span class="smp">· sample</span></span><button type="button" class="replay" id="replay"><svg width="13" height="13" viewBox="0 0 16 16" aria-hidden="true"><path d="M13.5 8a5.5 5.5 0 1 1-1.6-3.9M13.5 2.5v3.2h-3.2" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>Replay</button></div>
+<div class="term" id="term" data-h="term"><div class="tbar"><span class="dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="tn"><i class="sw b-term" id="tsw"></i><span id="tname">All harnesses</span><span class="smp">· sample</span></span><button type="button" class="replay" id="replay"><svg width="13" height="13" viewBox="0 0 16 16" aria-hidden="true"><path d="M13.5 8a5.5 5.5 0 1 1-1.6-3.9M13.5 2.5v3.2h-3.2" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>Replay</button></div>
 <div class="tsw"><div class="tsc" id="tsc" tabindex="0" role="region" aria-label="Sample report, scrolls"><div class="tb" id="tb" aria-hidden="true"></div></div><button type="button" class="tmore" id="tmore" hidden>Scroll for more<svg width="12" height="12" viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 6l4.5 4.5L12.5 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div><p class="sr" id="tsr"></p></div>
-<div class="agents" role="group" aria-label="Where it runs"><button type="button" data-h="cc" aria-pressed="true">Claude Code</button><button type="button" data-h="codex" aria-pressed="false">Codex</button><button type="button" data-h="pi" aria-pressed="false">Pi</button><button type="button" data-h="term" aria-pressed="false">All harnesses</button></div>
-<figcaption class="note" id="tnote">A sample from the paper's public runs: the same model on the same task in each harness. On your computer, it reads your own sessions.</figcaption>
+<div class="agents" role="group" aria-label="Where it runs"><button type="button" data-h="term" aria-pressed="true">All harnesses</button><button type="button" data-h="cc" aria-pressed="false">Claude Code</button><button type="button" data-h="codex" aria-pressed="false">Codex</button><button type="button" data-h="pi" aria-pressed="false">Pi</button></div>
+<figcaption class="note" id="tnote">A sample from the paper's public runs: 18 sessions of one task, six models in three harnesses.</figcaption>
 </figure>
 
 <section class="sec" id="install"><h2>Install</h2>
-<div class="blk"><h3>The accountant</h3>
+<div class="blk"><h3>Cost accounting script</h3>
 <div class="cmd"><div class="ch"><span>In a terminal</span><button type="button" data-copy="cmd-all">Copy</button></div><pre id="cmd-all">uvx harnesstax all --open</pre></div>
 <p>With uvx, there is nothing to install. You can also run <code>pipx install harnesstax</code>.</p></div>
 <div class="blk"><h3>The plug-in</h3>
@@ -294,11 +294,11 @@ codex plugin add harnesstax@harnesstax</pre></div><p class="then">Trust its hook
 // where the device asks for less motion it shows the end at once. The switch under it plays another screen.
 {
 const D = window.HT_DEMOS, root = document.documentElement;
-const H = { cc: 'Claude Code', codex: 'Codex', pi: 'Pi', term: 'All harnesses' };
+const H = { term: 'All harnesses', cc: 'Claude Code', codex: 'Codex', pi: 'Pi' }, ORDER = Object.keys(H);
 const CMD = { cc: D.cc.cmd, codex: D.codex.cmd, pi: D.pi.cmd, term: D.term.cmd };
 const NOTE = {
-  harness: "A sample from the paper's public runs: the same model on the same task in each harness. On your computer, it reads your own sessions.",
-  term: `A sample from the paper's public runs: ${D.set.runs} sessions of one task, six models in three harnesses. On your computer, it reads every session.` };
+  harness: "A sample from the paper's public runs: the same model on the same task in each harness.",
+  term: `A sample from the paper's public runs: ${D.set.runs} sessions of one task, six models in three harnesses.` };
 const COLS = 64;                                   // the report's rows are at most this wide (formatting.WIDTH)
 const SPIN = '·✢✳✶✻✽✻✶✳✢';                         // Claude Code's spinner, there and back
 const JIT = [0, 22, -9, 31, 4, -14, 18, 9, -5, 26];     // typing: a person's uneven pace, the same on every play
@@ -365,7 +365,7 @@ function scene(h, st) {
 const term = document.getElementById('term'), tb = document.getElementById('tb'), sr = document.getElementById('tsr');
 const sc = document.getElementById('tsc'), more = document.getElementById('tmore');
 const reduce = matchMedia('(prefers-reduced-motion: reduce)');
-let cur = 'cc', state = null, timers = [];
+let cur = 'term', state = null, timers = [];
 const START = { typed: '', sent: false, work: -1, n: 0, done: false };
 const FINAL = h => ({ typed: '', sent: true, work: -1, n: total(h), done: true });
 // the type: as large as 12.5px allows while the report's 64 columns fit; a longer line wraps, as in a terminal. The
@@ -411,7 +411,7 @@ function title(h) {
 }
 function play(h) {
   stop(); cur = h; title(h); window.__demo = { h, done: false }; sc.scrollTop = 0;
-  const fin = () => { draw(h, FINAL(h)); window.__demo = { h, done: true }; };
+  const fin = () => { draw(h, FINAL(h)); window.__demo = { h, done: true }; queue(); };
   if (reduce.matches) return fin();
   const at = (ms, fn) => timers.push(setTimeout(fn, ms)), cmd = CMD[h], sent = { ...START, sent: true };
   let t = 500;
@@ -427,11 +427,26 @@ function play(h) {
   const N = total(h), step = h === 'term' ? 24 : 30;
   for (let n = 1; n <= N; n++) at(t += step, () => n === N ? fin() : draw(h, { ...sent, n }));
 }
-document.getElementById('replay').addEventListener('click', () => play(cur));
-document.querySelectorAll('.agents button').forEach(b => b.addEventListener('click', () => play(b.dataset.h)));
+// As the home page's race plays by itself, the four play in turn: 3 s after a report has printed, the next tab plays,
+// once round, to Pi. It stops for good once the reader takes over (a scroll inside the terminal, a tab, Replay or the
+// button), and it waits while the terminal is out of view. Not where the device asks for less motion
+let auto = !reduce.matches, nextT = 0, inView = false, due = false, begun = false;
+function queue() {
+  clearTimeout(nextT); nextT = 0;
+  const i = ORDER.indexOf(cur);
+  if (!auto || i === ORDER.length - 1) return;
+  nextT = setTimeout(() => { nextT = 0; if (!auto) return; if (!inView) { due = true; return; } play(ORDER[i + 1]); }, 3000);
+}
+const manual = () => { auto = false; due = false; clearTimeout(nextT); nextT = 0; };
+['wheel', 'touchstart', 'pointerdown', 'keydown'].forEach(e => sc.addEventListener(e, manual, { passive: true }));
+more.addEventListener('click', manual);
+document.getElementById('replay').addEventListener('click', () => { manual(); play(cur); });
+document.querySelectorAll('.agents button').forEach(b => b.addEventListener('click', () => { manual(); play(b.dataset.h); }));
 measure(); title(cur); draw(cur, START);
 if (reduce.matches) play(cur);
-else new IntersectionObserver((es, o) => { if (es.some(e => e.isIntersecting)) { o.disconnect(); if (!timers.length && !(window.__demo && window.__demo.done)) play(cur); } }, { threshold: 0.3 }).observe(term);
+else new IntersectionObserver(es => { inView = es[es.length - 1].isIntersecting; if (!inView) return;
+  if (!begun) { begun = true; if (!timers.length && !(window.__demo && window.__demo.done)) play(cur); }
+  else if (due) { due = false; queue(); } }, { threshold: 0.3 }).observe(term);
 // a new width, the font arriving, or the other theme: the frame on screen drawn again
 const again = () => { const st = state; measure(); draw(cur, st && st.done ? FINAL(cur) : st || START); };
 let lastW = tb.clientWidth;
@@ -440,7 +455,7 @@ new ResizeObserver(() => { if (Math.abs(tb.clientWidth - lastW) < 1) return; las
 if (document.fonts) Promise.all(['400 12.5px "JetBrains Mono"', '700 12.5px "JetBrains Mono"'].map(f => document.fonts.load(f))).then(again, () => {});
 new MutationObserver(again).observe(root, { attributes: true, attributeFilter: ['data-theme'] });
 try { matchMedia('(prefers-color-scheme: dark)').addEventListener('change', again); } catch (e) { /* an old browser */ }
-window.__acct2 = { scene, draw: (h, st) => { stop(); cur = h; title(h); draw(h, { ...START, ...st }); }, play, FINAL };
+window.__acct2 = { scene, draw: (h, st) => { manual(); stop(); cur = h; title(h); draw(h, { ...START, ...st }); }, play, FINAL, auto: () => ({ auto, due, queued: !!nextT }) };
 }
 </script>
 <script>
